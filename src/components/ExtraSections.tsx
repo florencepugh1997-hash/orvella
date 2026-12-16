@@ -14,11 +14,11 @@ export function ImpactStats() {
     { icon: ShieldCheck, value: "100%", label: "goes to the cause" },
   ];
   return (
-    <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+    <div className="mt-10 grid grid-cols-2 gap-8 md:grid-cols-4">
       {items.map(({ icon: Icon, value, label }) => (
-        <div key={label} className="rounded-3xl bg-card p-6 shadow-sm">
-          <Icon className="mx-auto h-6 w-6 text-primary" />
-          <div className="mt-2 font-display text-3xl font-bold text-primary">{value}</div>
+        <div key={label} className="border-t-2 border-primary pt-4">
+          <Icon className="h-5 w-5 text-primary" />
+          <div className="mt-2 font-display text-3xl font-bold text-foreground md:text-4xl">{value}</div>
           <div className="mt-1 text-sm text-muted-foreground">{label}</div>
         </div>
       ))}
@@ -34,14 +34,15 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <section className="py-24">
-      <div className="mx-auto max-w-5xl px-6 text-center">
-        <h2 className="font-display text-4xl font-bold text-primary-deep">How your gift works</h2>
+    <section className="border-y border-border bg-card py-24">
+      <div className="mx-auto max-w-5xl px-6">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">How it works</p>
+        <h2 className="mt-3 font-display text-4xl font-bold text-foreground">How your gift works</h2>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {steps.map(([t, d], i) => (
-            <div key={t} className="rounded-[2rem] border border-border p-8">
-              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-primary font-display text-xl font-bold text-primary-foreground">{i + 1}</div>
-              <h3 className="mt-4 font-display text-xl font-bold text-primary-deep">{t}</h3>
+            <div key={t} className="rounded-xl border border-border p-8">
+              <div className="font-display text-3xl font-bold text-primary">{String(i + 1).padStart(2, "0")}</div>
+              <h3 className="mt-4 font-display text-xl font-bold text-foreground">{t}</h3>
               <p className="mt-2 text-muted-foreground">{d}</p>
             </div>
           ))}
@@ -61,12 +62,13 @@ export function Testimonials() {
   return (
     <section className="py-24">
       <div className="mx-auto max-w-6xl px-6">
-        <h2 className="text-center font-display text-4xl font-bold text-primary-deep">In their words</h2>
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">In their words</p>
+        <h2 className="mt-3 font-display text-4xl font-bold text-foreground">What people say</h2>
+        <div className="mt-12 grid gap-8 md:grid-cols-3">
           {quotes.map(([q, a]) => (
-            <figure key={a} className="rounded-[2rem_0.5rem_2rem_0.5rem] bg-accent p-8">
-              <blockquote className="text-lg text-primary-deep">{q}</blockquote>
-              <figcaption className="mt-4 text-sm font-semibold text-primary">{a}</figcaption>
+            <figure key={a} className="border-l-2 border-primary pl-6">
+              <blockquote className="font-display text-lg leading-relaxed text-foreground">{q}</blockquote>
+              <figcaption className="mt-4 text-sm font-semibold text-muted-foreground">{a}</figcaption>
             </figure>
           ))}
         </div>
@@ -106,11 +108,12 @@ export function Faq() {
   return (
     <section id="faq" className="pb-24">
       <div className="mx-auto max-w-3xl px-6">
-        <h2 className="text-center font-display text-4xl font-bold text-primary-deep">Questions</h2>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Questions</p>
+        <h2 className="mt-3 font-display text-4xl font-bold text-foreground">Common questions</h2>
         <div className="mt-10 space-y-3">
           {faqs.map(([q, a]) => (
-            <details key={q} className="group rounded-3xl bg-card p-6 shadow-sm ring-1 ring-border">
-              <summary className="cursor-pointer list-none font-semibold text-primary-deep">{q}</summary>
+            <details key={q} className="group rounded-lg bg-card p-6 shadow-sm ring-1 ring-border">
+              <summary className="cursor-pointer list-none font-semibold text-foreground">{q}</summary>
               <p className="mt-3 text-muted-foreground">{a}</p>
             </details>
           ))}
@@ -164,8 +167,9 @@ export function ImpactStories() {
   return (
     <section className="py-24">
       <div className="mx-auto max-w-6xl px-6">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-4xl font-bold text-primary-deep">Impact stories</h2>
+        <div className="max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Impact stories</p>
+          <h2 className="mt-3 font-display text-4xl font-bold text-foreground">From the field, told straight</h2>
           <p className="mt-4 text-muted-foreground">
             Three stories from the field, told straight. Click any card to read the whole thing.
           </p>
@@ -179,13 +183,13 @@ export function ImpactStories() {
                 type="button"
                 key={s.title}
                 onClick={() => setOpen(i)}
-                className="group flex cursor-pointer flex-col overflow-hidden rounded-[2rem] bg-card text-left shadow-md ring-1 ring-border transition hover:shadow-xl"
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-xl bg-card text-left shadow-sm ring-1 ring-border transition hover:shadow-md"
               >
                 <img src={cause.image} alt={cause.title} loading="lazy"
                   className="aspect-[16/10] w-full object-cover" />
                 <div className="flex flex-1 flex-col p-6">
-                  <span className="self-start rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">{s.tag}</span>
-                  <h3 className="mt-3 font-display text-xl font-bold text-primary-deep">{s.title}</h3>
+                  <span className="self-start text-[11px] font-bold uppercase tracking-[0.15em] text-primary">{s.tag}</span>
+                  <h3 className="mt-3 font-display text-xl font-bold text-foreground">{s.title}</h3>
                   <p className="mt-2 flex-1 text-muted-foreground">{s.text}</p>
                   <span className="mt-5 inline-flex items-center gap-2 font-semibold text-primary transition group-hover:text-primary-deep">
                     <Heart className="h-4 w-4" /> Read the full story
@@ -197,13 +201,13 @@ export function ImpactStories() {
         </div>
       </div>
       <Dialog open={open !== null} onOpenChange={(v) => !v && setOpen(null)}>
-        <DialogContent className="max-w-2xl overflow-hidden rounded-[2rem] border-none bg-card p-0">
+        <DialogContent className="max-w-2xl overflow-hidden rounded-xl border-none bg-card p-0">
           {story && storyCause && (
             <div className="max-h-[85vh] overflow-y-auto">
               <img src={storyCause.image} alt={storyCause.title} className="aspect-[16/8] w-full object-cover" />
               <div className="p-8">
-                <span className="inline-block rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">{story.tag}</span>
-                <DialogTitle className="mt-3 font-display text-2xl font-bold text-primary-deep">{story.title}</DialogTitle>
+                <span className="inline-block text-[11px] font-bold uppercase tracking-[0.15em] text-primary">{story.tag}</span>
+                <DialogTitle className="mt-3 font-display text-2xl font-bold text-foreground">{story.title}</DialogTitle>
                 {story.fullText.map((p, i) => (
                   <p key={i} className="mt-4 leading-relaxed text-muted-foreground">{p}</p>
                 ))}
@@ -246,11 +250,11 @@ export function ContactSection() {
   return (
     <section id="contact" className="pb-24">
       <div className="mx-auto max-w-3xl px-6">
-        <div className="rounded-[3rem_1rem_3rem_1rem] bg-card p-10 shadow-md ring-1 ring-border md:p-14">
-          <h2 className="text-center font-display text-3xl font-bold text-primary-deep">
+        <div className="rounded-xl border border-border bg-card p-10 md:p-14">
+          <h2 className="font-display text-3xl font-bold text-foreground">
             Contact us
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-center text-muted-foreground">
+          <p className="mt-3 max-w-md text-muted-foreground">
             Questions about a cause, a donation or a partnership? Write to us and a human will
             answer. You can also email{" "}
             <a href={`mailto:${CONTACT_INBOX}`} className="font-semibold text-primary">
@@ -350,20 +354,19 @@ export function FeaturedCampaign() {
   return (
     <section className="relative overflow-hidden bg-secondary py-24">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 md:grid-cols-2">
-        <div className="relative">
-          <div className="absolute -left-8 -top-8 h-56 w-56 rounded-full bg-accent" aria-hidden />
+        <div>
           <img
             src="/accident.JPG"
             alt="Marie Stevens"
             loading="lazy"
-            className="relative aspect-[4/5] w-full rounded-[3rem_1rem_3rem_1rem] object-cover shadow-2xl"
+            className="aspect-[4/5] w-full rounded-xl object-cover shadow-sm ring-1 ring-border"
           />
         </div>
         <div>
-          <span className="inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-semibold text-primary">
+          <span className="inline-block text-[11px] font-bold uppercase tracking-[0.15em] text-primary">
             Featured campaign
           </span>
-          <h2 className="mt-5 font-display text-4xl font-bold leading-tight text-primary-deep">
+          <h2 className="mt-5 font-display text-4xl font-bold leading-tight text-foreground">
             Marie Stevens is still fighting
           </h2>
           <p className="mt-5 text-lg text-muted-foreground">
@@ -408,15 +411,16 @@ export function CommunityImpact() {
   return (
     <section className="py-24">
       <div className="mx-auto max-w-6xl px-6">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-4xl font-bold text-primary-deep">About Community Impact</h2>
+        <div className="max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Where we work</p>
+          <h2 className="mt-3 font-display text-4xl font-bold text-foreground">About Community Impact</h2>
           <p className="mt-4 text-muted-foreground">
             One organisation, three regions, and the countries where our partners and volunteers work every day.
           </p>
         </div>
         <div className="mt-14 grid gap-8 md:grid-cols-3">
           {regions.map((r) => (
-            <article key={r.name} className="group flex flex-col overflow-hidden rounded-[2rem] bg-card shadow-md ring-1 ring-border transition hover:shadow-xl">
+            <article key={r.name} className="group flex flex-col overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border transition hover:shadow-md">
               <img
                 src={r.image}
                 alt={r.imageAlt}
@@ -426,13 +430,11 @@ export function CommunityImpact() {
               <div className="flex flex-1 flex-col p-8">
                 <div className="flex items-center gap-3">
                   <Earth className="h-7 w-7 text-primary" />
-                  <h3 className="font-display text-2xl font-bold text-primary-deep">{r.name}</h3>
+                  <h3 className="font-display text-2xl font-bold text-foreground">{r.name}</h3>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {r.countries.map((c) => (
-                    <span key={c} className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">{c}</span>
-                  ))}
-                </div>
+                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
+                  {r.countries.join(" · ")}
+                </p>
                 <p className="mt-4 text-muted-foreground">{r.text}</p>
               </div>
             </article>
@@ -477,7 +479,7 @@ export function CommunityGallery() {
               src={img.src}
               alt={img.alt}
               loading="lazy"
-              className={`absolute aspect-[4/3] rounded-[2rem] object-cover shadow-2xl ring-4 ring-primary-foreground/20 ${positions[i]}`}
+              className={`absolute aspect-[4/3] rounded-lg object-cover shadow-xl ring-2 ring-primary-foreground/30 ${positions[i]}`}
             />
           ))}
         </div>
@@ -526,8 +528,9 @@ export function NewsUpdates() {
   return (
     <section className="bg-secondary py-24">
       <div className="mx-auto max-w-6xl px-6">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-4xl font-bold text-primary-deep">Latest updates</h2>
+        <div className="max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Newsroom</p>
+          <h2 className="mt-3 font-display text-4xl font-bold text-foreground">Latest updates</h2>
           <p className="mt-4 text-muted-foreground">
             What happened this season, in our own words. Click a card to read the full update.
           </p>
@@ -538,10 +541,10 @@ export function NewsUpdates() {
               type="button"
               key={u.title}
               onClick={() => setOpen(i)}
-              className="cursor-pointer rounded-[2rem] bg-card p-8 text-left shadow-sm ring-1 ring-border transition hover:shadow-xl"
+              className="cursor-pointer rounded-xl bg-card p-8 text-left shadow-sm ring-1 ring-border transition hover:shadow-md"
             >
-              <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{u.date}</span>
-              <h3 className="mt-4 font-display text-xl font-bold text-primary-deep">{u.title}</h3>
+              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.15em] text-primary">{u.date}</span>
+              <h3 className="mt-4 font-display text-xl font-bold text-foreground">{u.title}</h3>
               <p className="mt-2 text-muted-foreground">{u.text}</p>
               <span className="mt-4 inline-block text-sm font-semibold text-primary">Read full update</span>
             </button>
@@ -549,11 +552,11 @@ export function NewsUpdates() {
         </div>
       </div>
       <Dialog open={open !== null} onOpenChange={(v) => !v && setOpen(null)}>
-        <DialogContent className="max-w-2xl overflow-hidden rounded-[2rem] border-none bg-card p-0">
+        <DialogContent className="max-w-2xl overflow-hidden rounded-xl border-none bg-card p-0">
           {update && (
             <div className="max-h-[85vh] overflow-y-auto p-8">
-              <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{update.date}</span>
-              <DialogTitle className="mt-3 font-display text-2xl font-bold text-primary-deep">{update.title}</DialogTitle>
+              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.15em] text-primary">{update.date}</span>
+              <DialogTitle className="mt-3 font-display text-2xl font-bold text-foreground">{update.title}</DialogTitle>
               {update.fullText.map((p, i) => (
                 <p key={i} className="mt-4 leading-relaxed text-muted-foreground">{p}</p>
               ))}
@@ -586,9 +589,9 @@ export function Newsletter() {
   return (
     <section className="pb-24">
       <div className="mx-auto max-w-3xl px-6">
-        <div className="rounded-[3rem_1rem_3rem_1rem] bg-accent p-10 text-center md:p-14">
+        <div className="rounded-xl border border-border bg-card p-10 text-center md:p-14">
           <Mail className="mx-auto h-8 w-8 text-primary" />
-          <h2 className="mt-4 font-display text-3xl font-bold text-primary-deep">Stay close to the change</h2>
+          <h2 className="mt-4 font-display text-3xl font-bold text-foreground">Stay close to the change</h2>
           <p className="mx-auto mt-3 max-w-md text-muted-foreground">
             Once a month we send one short email about what your money did. No campaigns, no guilt, no daily nudges.
           </p>

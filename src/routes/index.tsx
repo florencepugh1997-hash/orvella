@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Heart } from "lucide-react";
 import { causes } from "@/lib/causes";
 import { Leaderboard } from "@/components/Leaderboard";
 import { ImpactStats, HowItWorks, Testimonials, Faq, ImpactStories, NewsUpdates, Newsletter, CommunityGallery, CommunityImpact, FeaturedCampaign, ContactSection } from "@/components/ExtraSections";
@@ -18,63 +17,62 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function Wave({ className }: { className?: string }) {
+function Eyebrow({ children, className = "" }: { children: string; className?: string }) {
   return (
-    <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className={className} aria-hidden>
-      <path d="M0,64 C360,140 1080,-20 1440,64 L1440,120 L0,120 Z" fill="currentColor" />
-    </svg>
+    <p className={`text-xs font-bold uppercase tracking-[0.2em] text-primary ${className}`}>
+      {children}
+    </p>
   );
 }
 
 function Index() {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
-      <header className="sticky top-0 z-20 bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-          <img src="/orvellalogo.png" alt="Orvella Cares" className="h-14 w-auto" />
+      <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <img src="/orvellalogo.png" alt="Orvella Cares" className="h-12 w-auto" />
           <nav className="flex items-center gap-6 text-sm font-semibold">
             <a href="#about" className="hidden hover:text-primary sm:inline">About</a>
             <a href="#causes" className="hidden hover:text-primary sm:inline">Causes</a>
             <a href="#leaderboard" className="hidden hover:text-primary sm:inline">Top Givers</a>
-            <Link to="/donate" search={{}} className="rounded-full bg-primary px-5 py-2.5 text-primary-foreground transition hover:bg-primary-deep">
+            <Link to="/donate" search={{}} className="rounded-lg bg-primary px-5 py-2.5 text-primary-foreground transition hover:bg-primary-deep">
               Donate
             </Link>
           </nav>
         </div>
       </header>
 
-      <section className="relative overflow-hidden">
+      <section className="relative overflow-hidden border-b border-border">
         <div className="absolute inset-0 md:hidden">
           <img src="/don1.JPG" alt="" aria-hidden fetchPriority="high"
             className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-primary-deep/75" />
+          <div className="absolute inset-0 bg-primary-deep/80" />
         </div>
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pb-28 pt-12 md:grid-cols-2">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-14 md:grid-cols-2 md:pb-24 md:pt-20">
           <div>
-            <span className="inline-block rounded-full bg-primary-foreground/15 px-4 py-1.5 text-sm font-semibold text-primary-foreground md:bg-secondary md:text-primary">Every gift goes straight to the cause</span>
-            <h1 className="mt-5 font-display text-5xl font-bold leading-tight text-primary-foreground md:text-6xl md:text-primary-deep">
-              Someone you will never meet needs a <span className="text-accent md:text-primary">hand</span> today.
+            <Eyebrow className="text-primary-foreground md:text-primary">Orvella Cares</Eyebrow>
+            <h1 className="mt-4 font-display text-4xl font-bold leading-tight text-primary-foreground md:text-6xl md:text-foreground">
+              Someone you will never meet needs a hand today.
             </h1>
             <p className="mt-5 max-w-md text-lg text-primary-foreground/85 md:text-muted-foreground">
               Orvella Cares connects small gifts from people like you to the kids, mothers, elders and families who need them. Pick a cause, give what you can, and we will show you what your money bought, down to the last exercise book.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#causes" className="rounded-full bg-primary px-7 py-3.5 font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-primary-deep">See who needs help</a>
-              <a href="#about" className="rounded-full border-2 border-primary-foreground/40 px-7 py-3.5 font-semibold text-primary-foreground transition hover:border-primary-foreground md:border-primary/30 md:text-primary md:hover:border-primary">Our story</a>
+              <a href="#causes" className="rounded-lg bg-primary px-7 py-3.5 font-semibold text-primary-foreground transition hover:bg-primary-deep">See who needs help</a>
+              <a href="#about" className="rounded-lg border border-primary-foreground/40 px-7 py-3.5 font-semibold text-primary-foreground transition hover:border-primary-foreground md:border-border md:text-foreground md:hover:border-foreground">Our story</a>
             </div>
           </div>
-          <div className="relative hidden md:block">
-            <div className="absolute -right-10 -top-10 h-72 w-72 rounded-full bg-accent" aria-hidden />
+          <div className="hidden md:block">
             <img src="/don1.JPG" alt="Photo from our field work" fetchPriority="high"
-              className="relative aspect-[4/3] w-full rounded-[3rem_1rem_3rem_1rem] object-cover shadow-2xl" />
+              className="aspect-[4/3] w-full rounded-xl object-cover shadow-sm ring-1 ring-border" />
           </div>
         </div>
-        <Wave className="absolute bottom-0 h-20 w-full text-secondary" />
       </section>
 
-      <section id="about" className="bg-secondary py-20">
-        <div className="mx-auto max-w-3xl px-6 text-center">
-          <h2 className="font-display text-4xl font-bold text-primary-deep">Who we are</h2>
+      <section id="about" className="border-b border-border bg-card py-20">
+        <div className="mx-auto max-w-3xl px-6">
+          <Eyebrow>Who we are</Eyebrow>
+          <h2 className="mt-3 font-display text-4xl font-bold text-foreground">A bridge between want and willing</h2>
           <p className="mt-5 text-lg text-muted-foreground">
             We started Orvella Cares after seeing the same gap over and over: organisations doing good work and people who wanted to help, never meeting. A student with talent but no fees. A mother with no one to teach her. A village with water a hundred metres away and no pump to bring it up.
           </p>
@@ -85,26 +83,24 @@ function Index() {
         </div>
       </section>
 
-      <section id="causes" className="relative py-24">
-        <Wave className="absolute top-0 h-16 w-full rotate-180 text-secondary" />
+      <section id="causes" className="py-24">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="font-display text-4xl font-bold text-primary-deep">Choose who you'd like to help</h2>
+          <div className="max-w-2xl">
+            <Eyebrow>The causes</Eyebrow>
+            <h2 className="mt-3 font-display text-4xl font-bold text-foreground">Choose who you'd like to help</h2>
             <p className="mt-4 text-muted-foreground">Every cause here has people working on it every day, and one is a personal fight we are following closely. Pick the one closest to your heart and give what you can.</p>
           </div>
-          <div className="mt-14 grid grid-cols-2 gap-4 sm:gap-8 lg:grid-cols-3">
+          <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
             {causes.map((c) => (
-              <article key={c.id} className="group flex flex-col overflow-hidden rounded-[2rem] bg-card shadow-md ring-1 ring-border transition hover:shadow-xl">
-                <div className="overflow-hidden rounded-b-[2rem]">
-                  <img src={c.image} alt={c.title} loading="lazy" width={1472} height={1104}
-                    className="aspect-[4/3] w-full object-cover" />
-                </div>
+              <article key={c.id} className="group flex flex-col overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border transition hover:shadow-md">
+                <img src={c.image} alt={c.title} loading="lazy" width={1472} height={1104}
+                  className="aspect-[4/3] w-full object-cover" />
                 <div className="flex flex-1 flex-col p-4 sm:p-6">
-                  <h3 className="font-display text-base font-bold text-primary-deep sm:text-xl">{c.title}</h3>
+                  <h3 className="font-display text-base font-bold text-foreground sm:text-xl">{c.title}</h3>
                   <p className="mt-2 flex-1 text-sm text-muted-foreground sm:text-base">{c.text}</p>
                   <Link to="/donate" search={{ cause: c.id }}
-                    className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-deep sm:mt-5 sm:gap-2 sm:px-6 sm:py-3 sm:text-base">
-                    <Heart className="h-4 w-4" /> Donate
+                    className="mt-4 inline-flex items-center justify-center rounded-lg bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-deep sm:mt-5 sm:px-6 sm:py-3 sm:text-base">
+                    Donate to this cause
                   </Link>
                 </div>
               </article>
@@ -125,19 +121,36 @@ function Index() {
       <Faq />
       <ContactSection />
 
-      <footer className="relative mt-10 bg-primary-deep pt-20 pb-10 text-primary-foreground">
-        <Wave className="absolute -top-px h-16 w-full rotate-180 text-background" />
-        <div className="mx-auto max-w-6xl px-6 text-center">
-          <p className="font-display text-2xl">Orvella Cares</p>
-          <p className="mt-2 opacity-80">We find the need. You bring the help. We both check the receipts.</p>
-          <nav className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold">
-            <a href="#about" className="opacity-80 transition hover:opacity-100">About</a>
-            <a href="#causes" className="opacity-80 transition hover:opacity-100">Causes</a>
-            <a href="#faq" className="opacity-80 transition hover:opacity-100">FAQ</a>
-            <a href="#contact" className="opacity-80 transition hover:opacity-100">Contact</a>
-            <Link to="/donate" search={{}} className="opacity-80 transition hover:opacity-100">Donate</Link>
-          </nav>
-          <p className="mt-6 text-sm opacity-60">© {new Date().getFullYear()} Orvella Cares</p>
+      <footer className="border-t border-border bg-card">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-3">
+          <div>
+            <img src="/orvellalogo.png" alt="Orvella Cares" className="h-10 w-auto" />
+            <p className="mt-4 text-sm text-muted-foreground">
+              We find the need. You bring the help. We both check the receipts.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-foreground">Explore</p>
+            <nav className="mt-4 flex flex-col gap-2 text-sm text-muted-foreground">
+              <a href="#about" className="hover:text-primary">About</a>
+              <a href="#causes" className="hover:text-primary">Causes</a>
+              <a href="#faq" className="hover:text-primary">FAQ</a>
+              <a href="#contact" className="hover:text-primary">Contact</a>
+            </nav>
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-foreground">Get involved</p>
+            <nav className="mt-4 flex flex-col gap-2 text-sm text-muted-foreground">
+              <Link to="/donate" search={{}} className="hover:text-primary">Donate</Link>
+              <a href="#newsletter" className="hover:text-primary">Newsletter</a>
+              <a href="mailto:hello@orvellacares.org" className="hover:text-primary">hello@orvellacares.org</a>
+            </nav>
+          </div>
+        </div>
+        <div className="border-t border-border">
+          <p className="mx-auto max-w-6xl px-6 py-6 text-sm text-muted-foreground">
+            © {new Date().getFullYear()} Orvella Cares. All rights reserved.
+          </p>
         </div>
       </footer>
     </div>

@@ -30,9 +30,9 @@ export const Route = createFileRoute("/donate")({
 });
 
 const amounts = [10, 25, 50, 100];
-const inputCls = "mt-2 w-full rounded-2xl border border-input bg-background px-4 py-3";
+const inputCls = "mt-2 w-full rounded-lg border border-input bg-background px-4 py-3";
 const primaryBtn =
-  "w-full rounded-full bg-primary py-4 font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-primary-deep disabled:opacity-60";
+  "w-full rounded-lg bg-primary py-4 font-semibold text-primary-foreground transition hover:bg-primary-deep disabled:opacity-60";
 
 function errMsg(e: unknown) {
   return e instanceof Error && e.message
@@ -202,7 +202,7 @@ function Donate() {
                 type="button"
                 key={a}
                 onClick={() => setAmount(a)}
-                className={`rounded-2xl border-2 py-3 font-bold transition ${
+                className={`rounded-lg border-2 py-3 font-bold transition ${
                   amount === a
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border hover:border-primary"
@@ -222,7 +222,7 @@ function Donate() {
             className={`${inputCls} mt-3`}
           />
         </div>
-        <fieldset className="rounded-3xl border border-border p-5">
+        <fieldset className="rounded-lg border border-border p-5">
           <legend className="px-2 text-sm font-semibold">Who is giving</legend>
           <label className="block text-sm font-semibold">
             Your name (shown if you make the Top 10)
@@ -272,11 +272,11 @@ function Donate() {
         </Link>
       </header>
       <main className="mx-auto grid max-w-5xl gap-8 px-6 pb-20 md:grid-cols-2">
-        <div className="h-fit overflow-hidden rounded-[2.5rem] bg-card shadow-lg">
+        <div className="h-fit overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
           <img
             src={selected.image}
             alt={selected.title}
-            className="aspect-[4/3] w-full rounded-b-[2.5rem] object-cover"
+            className="aspect-[4/3] w-full object-cover"
           />
           <div className="p-8">
             <p className="text-sm font-semibold text-primary">You are supporting</p>
@@ -290,7 +290,7 @@ function Donate() {
             <p className="mt-2 leading-relaxed text-muted-foreground">{selected.longText}</p>
           </div>
         </div>
-        <div className="rounded-[2.5rem] bg-card p-8 shadow-lg">
+        <div className="rounded-xl bg-card p-8 shadow-sm ring-1 ring-border">
           {donation && <Steps current={step} />}
           {body}
         </div>
@@ -319,7 +319,7 @@ function CoinPicker({
             key={c.id}
             onClick={() => onChange(c.id, c.networks[0]!.id)}
             title={c.name}
-            className={`flex flex-col items-center gap-1 rounded-2xl border-2 py-2 text-xs font-bold transition ${
+            className={`flex flex-col items-center gap-1 rounded-lg border-2 py-2 text-xs font-bold transition ${
               coinId === c.id
                 ? "border-primary bg-secondary"
                 : "border-border hover:border-primary"
@@ -356,7 +356,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
-      <div className="mt-1 flex items-center gap-2 rounded-2xl border border-input bg-background px-4 py-3">
+      <div className="mt-1 flex items-center gap-2 rounded-lg border border-input bg-background px-4 py-3">
         <code className="min-w-0 flex-1 break-all text-sm">{value}</code>
         <button
           type="button"
@@ -435,11 +435,11 @@ function PayStep({
           </p>
         </div>
       </div>
-      <p className="rounded-2xl bg-secondary px-4 py-3 text-sm">
+      <p className="rounded-lg bg-secondary px-4 py-3 text-sm">
         Only send <strong>{coin.id}</strong> on the <strong>{network.label}</strong> network.
         Anything else may be lost.
       </p>
-      <div className="flex justify-center rounded-3xl bg-white p-4">
+      <div className="flex justify-center rounded-lg bg-white p-4">
         <QRCodeSVG
           value={coin.address}
           size={176}
@@ -462,7 +462,7 @@ function PayStep({
         </span>
       </label>
       {(error || donation.message) && (
-        <p className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <p className="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {error || donation.message}
         </p>
       )}
@@ -530,7 +530,7 @@ function StatusView({
         </p>
         <Link
           to="/"
-          className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground"
+          className="mt-6 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground"
         >
           Back home
         </Link>
@@ -550,7 +550,7 @@ function StatusView({
           type="button"
           onClick={() => void recheck()}
           disabled={checking}
-          className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60"
+          className="mt-6 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60"
         >
           {checking ? "Checking…" : "Check now"}
         </button>
@@ -565,7 +565,7 @@ function StatusView({
         <p className="mt-2 text-muted-foreground">{donation.message}</p>
         <Link
           to="/"
-          className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground"
+          className="mt-6 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground"
         >
           Back home
         </Link>

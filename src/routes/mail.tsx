@@ -13,7 +13,7 @@ export const Route = createFileRoute("/mail")({
 
 type MailRow = Awaited<ReturnType<typeof adminListMails>>[number];
 
-const inputCls = "mt-2 w-full rounded-2xl border border-input bg-background px-4 py-3";
+const inputCls = "mt-2 w-full rounded-lg border border-input bg-background px-4 py-3";
 
 function MailPage() {
   const [password, setPassword] = useState("");
@@ -75,7 +75,7 @@ function MailPage() {
             e.preventDefault();
             void load(password);
           }}
-          className="w-full max-w-sm rounded-[2.5rem] bg-card p-8 shadow-lg"
+          className="w-full max-w-sm rounded-xl bg-card p-8 shadow-sm ring-1 ring-border"
         >
           <Inbox className="h-8 w-8 text-primary" />
           <h1 className="mt-3 font-display text-2xl font-bold text-primary-deep">Mailbox</h1>
@@ -92,7 +92,7 @@ function MailPage() {
           {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
           <button
             type="submit"
-            className="mt-4 w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground transition hover:bg-primary-deep"
+            className="mt-4 w-full rounded-lg bg-primary py-3 font-semibold text-primary-foreground transition hover:bg-primary-deep"
           >
             Open mailbox
           </button>
@@ -125,7 +125,7 @@ function MailPage() {
           stored instead of delivered because RESEND_API_KEY is not set in .env yet.
         </p>
 
-        <section className="mt-8 rounded-[2.5rem] bg-card p-8 shadow-lg">
+        <section className="mt-8 rounded-xl bg-card p-8 shadow-sm ring-1 ring-border">
           <h2 className="font-display text-xl font-bold text-primary-deep">Write an email</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Send to everyone on the newsletter list, or to specific email addresses.
@@ -134,7 +134,7 @@ function MailPage() {
             <button
               type="button"
               onClick={() => setTarget("subscribers")}
-              className={`rounded-2xl border-2 px-4 py-3 text-sm font-semibold transition ${
+              className={`rounded-lg border-2 px-4 py-3 text-sm font-semibold transition ${
                 target === "subscribers"
                   ? "border-primary bg-secondary"
                   : "border-border hover:border-primary"
@@ -145,7 +145,7 @@ function MailPage() {
             <button
               type="button"
               onClick={() => setTarget("custom")}
-              className={`rounded-2xl border-2 px-4 py-3 text-sm font-semibold transition ${
+              className={`rounded-lg border-2 px-4 py-3 text-sm font-semibold transition ${
                 target === "custom" ? "border-primary bg-secondary" : "border-border hover:border-primary"
               }`}
             >
@@ -195,7 +195,7 @@ function MailPage() {
             type="button"
             onClick={() => void send()}
             disabled={sending || !subject.trim() || !message.trim()}
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:bg-primary-deep disabled:opacity-60"
+            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:bg-primary-deep disabled:opacity-60"
           >
             <Send className="h-4 w-4" />{" "}
             {sending
@@ -212,13 +212,13 @@ function MailPage() {
           </h2>
           <div className="mt-4 space-y-3">
             {inbox.length === 0 && (
-              <p className="rounded-3xl bg-card p-6 text-muted-foreground shadow-sm">
+              <p className="rounded-lg bg-card p-6 text-muted-foreground shadow-sm ring-1 ring-border">
                 No contact messages yet. Anything sent through the contact form on the home page
                 lands here.
               </p>
             )}
             {inbox.map((m) => (
-              <details key={m.id} className="rounded-3xl bg-card p-6 shadow-sm ring-1 ring-border">
+              <details key={m.id} className="rounded-lg bg-card p-6 shadow-sm ring-1 ring-border">
                 <summary className="cursor-pointer list-none">
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-semibold text-primary-deep">{m.subject}</span>
@@ -242,12 +242,12 @@ function MailPage() {
           <h2 className="font-display text-xl font-bold text-primary-deep">Outbox</h2>
           <div className="mt-4 space-y-3">
             {outbox.length === 0 && (
-              <p className="rounded-3xl bg-card p-6 text-muted-foreground shadow-sm">
+              <p className="rounded-lg bg-card p-6 text-muted-foreground shadow-sm ring-1 ring-border">
                 Nothing here yet. Confirmation emails appear here as soon as donations are confirmed.
               </p>
             )}
             {outbox.map((m) => (
-              <details key={m.id} className="rounded-3xl bg-card p-6 shadow-sm ring-1 ring-border">
+              <details key={m.id} className="rounded-lg bg-card p-6 shadow-sm ring-1 ring-border">
                 <summary className="cursor-pointer list-none">
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-semibold text-primary-deep">{m.subject}</span>

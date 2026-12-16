@@ -71,7 +71,7 @@ function Admin() {
             e.preventDefault();
             void load();
           }}
-          className="w-full max-w-sm space-y-4 rounded-[2rem] bg-card p-8 shadow-lg"
+          className="w-full max-w-sm space-y-4 rounded-xl bg-card p-8 shadow-sm ring-1 ring-border"
         >
           <h1 className="font-display text-2xl font-bold text-primary-deep">Admin</h1>
           <input
@@ -117,7 +117,7 @@ function Admin() {
         {rows.length === 0 ? (
           <p className="mt-10 text-center text-muted-foreground">Nothing here right now.</p>
         ) : (
-          <div className="mt-6 overflow-x-auto rounded-3xl bg-card shadow-sm">
+          <div className="mt-6 overflow-x-auto rounded-lg bg-card shadow-sm ring-1 ring-border">
             <table className="w-full text-left text-sm">
               <thead className="border-b text-xs uppercase text-muted-foreground">
                 <tr>

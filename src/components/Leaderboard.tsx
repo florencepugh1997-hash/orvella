@@ -36,8 +36,9 @@ export function Leaderboard() {
   return (
     <section id="leaderboard" className="bg-secondary py-24">
       <div className="mx-auto max-w-5xl px-6">
-        <div className="text-center">
-          <h2 className="font-display text-4xl font-bold text-primary-deep">Our Top 10 Givers</h2>
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Top givers</p>
+          <h2 className="mt-3 font-display text-4xl font-bold text-foreground">Our Top 10 Givers</h2>
           <p className="mt-4 text-muted-foreground">A heartfelt thank you to the generous hearts leading the way.</p>
         </div>
         <div className="mt-14 grid grid-cols-3 items-end gap-4">
@@ -46,7 +47,7 @@ export function Leaderboard() {
             if (!d) return <div key={i} />;
             const rank = i + 1;
             return (
-              <div key={rank} className={`flex flex-col items-center rounded-[2rem] bg-card p-5 text-center shadow-md ${rank === 1 ? "pb-10 pt-8" : ""}`}>
+              <div key={rank} className={`flex flex-col items-center rounded-xl bg-card p-5 text-center shadow-sm ring-1 ring-border ${rank === 1 ? "pb-10 pt-8" : ""}`}>
                 <Crown className={`${rank === 1 ? "h-12 w-12" : "h-9 w-9"} ${crownClass(rank)}`} aria-label={`Rank ${rank}`} />
                 <div className={`mt-2 grid place-items-center rounded-full bg-primary font-bold text-primary-foreground ring-4 ${rank === 1 ? "h-20 w-20 text-2xl ring-gold" : rank === 2 ? "h-16 w-16 text-xl ring-silver" : "h-16 w-16 text-xl ring-bronze"}`}>
                   {initials(d.name)}
@@ -63,7 +64,7 @@ export function Leaderboard() {
           {rest.map((d, i) => {
             const rank = i + 4;
             return (
-              <li key={rank} className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-4 rounded-full bg-card px-5 py-3 shadow-sm">
+              <li key={rank} className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-4 rounded-lg bg-card px-5 py-3 shadow-sm ring-1 ring-border">
                 <span className="w-6 text-center font-bold text-muted-foreground">{rank}</span>
                 <div className="relative">
                   <Crown className={`absolute -top-3 left-1/2 h-4 w-4 -translate-x-1/2 ${crownClass(rank)}`} aria-hidden />
