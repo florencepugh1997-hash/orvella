@@ -75,7 +75,7 @@ function MailPage() {
             e.preventDefault();
             void load(password);
           }}
-          className="w-full max-w-sm rounded-xl bg-card p-8 shadow-sm ring-1 ring-border"
+          className="w-full max-w-sm rounded-2xl bg-card p-8 shadow-sm ring-1 ring-border"
         >
           <Inbox className="h-8 w-8 text-primary" />
           <h1 className="mt-3 font-display text-2xl font-bold text-primary-deep">Mailbox</h1>
@@ -92,7 +92,7 @@ function MailPage() {
           {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
           <button
             type="submit"
-            className="mt-4 w-full rounded-lg bg-primary py-3 font-semibold text-primary-foreground transition hover:bg-primary-deep"
+            className="mt-4 w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground transition hover:bg-primary-deep"
           >
             Open mailbox
           </button>
@@ -125,7 +125,7 @@ function MailPage() {
           stored instead of delivered because RESEND_API_KEY is not set in .env yet.
         </p>
 
-        <section className="mt-8 rounded-xl bg-card p-8 shadow-sm ring-1 ring-border">
+        <section className="mt-8 rounded-2xl bg-card p-8 shadow-sm ring-1 ring-border">
           <h2 className="font-display text-xl font-bold text-primary-deep">Write an email</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Send to everyone on the newsletter list, or to specific email addresses.
@@ -195,7 +195,7 @@ function MailPage() {
             type="button"
             onClick={() => void send()}
             disabled={sending || !subject.trim() || !message.trim()}
-            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:bg-primary-deep disabled:opacity-60"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:bg-primary-deep disabled:opacity-60"
           >
             <Send className="h-4 w-4" />{" "}
             {sending

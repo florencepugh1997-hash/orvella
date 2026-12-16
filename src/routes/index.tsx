@@ -35,7 +35,7 @@ function Index() {
             <a href="#about" className="hidden hover:text-primary sm:inline">About</a>
             <a href="#causes" className="hidden hover:text-primary sm:inline">Causes</a>
             <a href="#leaderboard" className="hidden hover:text-primary sm:inline">Top Givers</a>
-            <Link to="/donate" search={{}} className="rounded-lg bg-primary px-5 py-2.5 text-primary-foreground transition hover:bg-primary-deep">
+            <Link to="/donate" search={{}} className="rounded-full bg-primary px-5 py-2.5 text-primary-foreground transition hover:bg-primary-deep">
               Donate
             </Link>
           </nav>
@@ -58,18 +58,19 @@ function Index() {
               Orvella Cares connects small gifts from people like you to the kids, mothers, elders and families who need them. Pick a cause, give what you can, and we will show you what your money bought, down to the last exercise book.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#causes" className="rounded-lg bg-primary px-7 py-3.5 font-semibold text-primary-foreground transition hover:bg-primary-deep">See who needs help</a>
+              <a href="#causes" className="rounded-full bg-primary px-7 py-3.5 font-semibold text-primary-foreground transition hover:bg-primary-deep">See who needs help</a>
               <a href="#about" className="rounded-lg border border-primary-foreground/40 px-7 py-3.5 font-semibold text-primary-foreground transition hover:border-primary-foreground md:border-border md:text-foreground md:hover:border-foreground">Our story</a>
             </div>
           </div>
-          <div className="hidden md:block">
+          <div className="relative hidden md:block">
+            <div className="absolute -right-6 -top-6 h-40 w-40 rounded-full bg-accent" aria-hidden />
             <img src="/don1.JPG" alt="Photo from our field work" fetchPriority="high"
-              className="aspect-[4/3] w-full rounded-xl object-cover shadow-sm ring-1 ring-border" />
+              className="relative aspect-[4/3] w-full rounded-2xl object-cover shadow-sm ring-1 ring-border" />
           </div>
         </div>
       </section>
 
-      <section id="about" className="border-b border-border bg-card py-20">
+      <section id="about" className="border-b border-border bg-secondary py-20">
         <div className="mx-auto max-w-3xl px-6">
           <Eyebrow>Who we are</Eyebrow>
           <h2 className="mt-3 font-display text-4xl font-bold text-foreground">A bridge between want and willing</h2>
@@ -92,14 +93,14 @@ function Index() {
           </div>
           <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
             {causes.map((c) => (
-              <article key={c.id} className="group flex flex-col overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border transition hover:shadow-md">
+              <article key={c.id} className="group flex flex-col overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border transition hover:shadow-md">
                 <img src={c.image} alt={c.title} loading="lazy" width={1472} height={1104}
                   className="aspect-[4/3] w-full object-cover" />
                 <div className="flex flex-1 flex-col p-4 sm:p-6">
                   <h3 className="font-display text-base font-bold text-foreground sm:text-xl">{c.title}</h3>
                   <p className="mt-2 flex-1 text-sm text-muted-foreground sm:text-base">{c.text}</p>
                   <Link to="/donate" search={{ cause: c.id }}
-                    className="mt-4 inline-flex items-center justify-center rounded-lg bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-deep sm:mt-5 sm:px-6 sm:py-3 sm:text-base">
+                    className="mt-4 inline-flex items-center justify-center rounded-full bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-deep sm:mt-5 sm:px-6 sm:py-3 sm:text-base">
                     Donate to this cause
                   </Link>
                 </div>

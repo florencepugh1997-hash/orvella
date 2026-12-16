@@ -47,7 +47,7 @@ export function Leaderboard() {
             if (!d) return <div key={i} />;
             const rank = i + 1;
             return (
-              <div key={rank} className={`flex flex-col items-center rounded-xl bg-card p-5 text-center shadow-sm ring-1 ring-border ${rank === 1 ? "pb-10 pt-8" : ""}`}>
+              <div key={rank} className={`flex flex-col items-center rounded-2xl bg-card p-5 text-center shadow-sm ring-1 ring-border ${rank === 1 ? "pb-10 pt-8" : ""}`}>
                 <Crown className={`${rank === 1 ? "h-12 w-12" : "h-9 w-9"} ${crownClass(rank)}`} aria-label={`Rank ${rank}`} />
                 <div className={`mt-2 grid place-items-center rounded-full bg-primary font-bold text-primary-foreground ring-4 ${rank === 1 ? "h-20 w-20 text-2xl ring-gold" : rank === 2 ? "h-16 w-16 text-xl ring-silver" : "h-16 w-16 text-xl ring-bronze"}`}>
                   {initials(d.name)}

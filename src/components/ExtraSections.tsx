@@ -40,7 +40,7 @@ export function HowItWorks() {
         <h2 className="mt-3 font-display text-4xl font-bold text-foreground">How your gift works</h2>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {steps.map(([t, d], i) => (
-            <div key={t} className="rounded-xl border border-border p-8">
+            <div key={t} className="rounded-2xl border border-border p-8">
               <div className="font-display text-3xl font-bold text-primary">{String(i + 1).padStart(2, "0")}</div>
               <h3 className="mt-4 font-display text-xl font-bold text-foreground">{t}</h3>
               <p className="mt-2 text-muted-foreground">{d}</p>
@@ -183,7 +183,7 @@ export function ImpactStories() {
                 type="button"
                 key={s.title}
                 onClick={() => setOpen(i)}
-                className="group flex cursor-pointer flex-col overflow-hidden rounded-xl bg-card text-left shadow-sm ring-1 ring-border transition hover:shadow-md"
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl bg-card text-left shadow-sm ring-1 ring-border transition hover:shadow-md"
               >
                 <img src={cause.image} alt={cause.title} loading="lazy"
                   className="aspect-[16/10] w-full object-cover" />
@@ -201,7 +201,7 @@ export function ImpactStories() {
         </div>
       </div>
       <Dialog open={open !== null} onOpenChange={(v) => !v && setOpen(null)}>
-        <DialogContent className="max-w-2xl overflow-hidden rounded-xl border-none bg-card p-0">
+        <DialogContent className="max-w-2xl overflow-hidden rounded-2xl border-none bg-card p-0">
           {story && storyCause && (
             <div className="max-h-[85vh] overflow-y-auto">
               <img src={storyCause.image} alt={storyCause.title} className="aspect-[16/8] w-full object-cover" />
@@ -250,7 +250,7 @@ export function ContactSection() {
   return (
     <section id="contact" className="pb-24">
       <div className="mx-auto max-w-3xl px-6">
-        <div className="rounded-xl border border-border bg-card p-10 md:p-14">
+        <div className="rounded-2xl border border-border bg-card p-10 md:p-14">
           <h2 className="font-display text-3xl font-bold text-foreground">
             Contact us
           </h2>
@@ -359,7 +359,7 @@ export function FeaturedCampaign() {
             src="/accident.JPG"
             alt="Marie Stevens"
             loading="lazy"
-            className="aspect-[4/5] w-full rounded-xl object-cover shadow-sm ring-1 ring-border"
+            className="aspect-[4/5] w-full rounded-2xl object-cover shadow-sm ring-1 ring-border"
           />
         </div>
         <div>
@@ -420,7 +420,7 @@ export function CommunityImpact() {
         </div>
         <div className="mt-14 grid gap-8 md:grid-cols-3">
           {regions.map((r) => (
-            <article key={r.name} className="group flex flex-col overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border transition hover:shadow-md">
+            <article key={r.name} className="group flex flex-col overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border transition hover:shadow-md">
               <img
                 src={r.image}
                 alt={r.imageAlt}
@@ -541,7 +541,7 @@ export function NewsUpdates() {
               type="button"
               key={u.title}
               onClick={() => setOpen(i)}
-              className="cursor-pointer rounded-xl bg-card p-8 text-left shadow-sm ring-1 ring-border transition hover:shadow-md"
+              className="cursor-pointer rounded-2xl bg-card p-8 text-left shadow-sm ring-1 ring-border transition hover:shadow-md"
             >
               <span className="inline-block text-[11px] font-bold uppercase tracking-[0.15em] text-primary">{u.date}</span>
               <h3 className="mt-4 font-display text-xl font-bold text-foreground">{u.title}</h3>
@@ -552,7 +552,7 @@ export function NewsUpdates() {
         </div>
       </div>
       <Dialog open={open !== null} onOpenChange={(v) => !v && setOpen(null)}>
-        <DialogContent className="max-w-2xl overflow-hidden rounded-xl border-none bg-card p-0">
+        <DialogContent className="max-w-2xl overflow-hidden rounded-2xl border-none bg-card p-0">
           {update && (
             <div className="max-h-[85vh] overflow-y-auto p-8">
               <span className="inline-block text-[11px] font-bold uppercase tracking-[0.15em] text-primary">{update.date}</span>
@@ -589,7 +589,7 @@ export function Newsletter() {
   return (
     <section className="pb-24">
       <div className="mx-auto max-w-3xl px-6">
-        <div className="rounded-xl border border-border bg-card p-10 text-center md:p-14">
+        <div className="rounded-2xl border border-border bg-accent p-10 text-center md:p-14">
           <Mail className="mx-auto h-8 w-8 text-primary" />
           <h2 className="mt-4 font-display text-3xl font-bold text-foreground">Stay close to the change</h2>
           <p className="mx-auto mt-3 max-w-md text-muted-foreground">

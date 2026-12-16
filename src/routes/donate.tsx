@@ -32,7 +32,7 @@ export const Route = createFileRoute("/donate")({
 const amounts = [10, 25, 50, 100];
 const inputCls = "mt-2 w-full rounded-lg border border-input bg-background px-4 py-3";
 const primaryBtn =
-  "w-full rounded-lg bg-primary py-4 font-semibold text-primary-foreground transition hover:bg-primary-deep disabled:opacity-60";
+  "w-full rounded-full bg-primary py-4 font-semibold text-primary-foreground transition hover:bg-primary-deep disabled:opacity-60";
 
 function errMsg(e: unknown) {
   return e instanceof Error && e.message
@@ -272,7 +272,7 @@ function Donate() {
         </Link>
       </header>
       <main className="mx-auto grid max-w-5xl gap-8 px-6 pb-20 md:grid-cols-2">
-        <div className="h-fit overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
+        <div className="h-fit overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border">
           <img
             src={selected.image}
             alt={selected.title}
@@ -290,7 +290,7 @@ function Donate() {
             <p className="mt-2 leading-relaxed text-muted-foreground">{selected.longText}</p>
           </div>
         </div>
-        <div className="rounded-xl bg-card p-8 shadow-sm ring-1 ring-border">
+        <div className="rounded-2xl bg-card p-8 shadow-sm ring-1 ring-border">
           {donation && <Steps current={step} />}
           {body}
         </div>
@@ -530,7 +530,7 @@ function StatusView({
         </p>
         <Link
           to="/"
-          className="mt-6 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground"
+          className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground"
         >
           Back home
         </Link>
@@ -550,7 +550,7 @@ function StatusView({
           type="button"
           onClick={() => void recheck()}
           disabled={checking}
-          className="mt-6 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60"
+          className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60"
         >
           {checking ? "Checking…" : "Check now"}
         </button>
@@ -565,7 +565,7 @@ function StatusView({
         <p className="mt-2 text-muted-foreground">{donation.message}</p>
         <Link
           to="/"
-          className="mt-6 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground"
+          className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground"
         >
           Back home
         </Link>
