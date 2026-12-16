@@ -1,0 +1,589 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { z } from "zod";
+import { ArrowLeft, Check, Copy, Heart, Loader2, XCircle } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import { causes } from "@/lib/causes";
+import { coins, findCoin, type CoinId } from "@/lib/payment-config";
+import {
+  checkDonation,
+  createDonation,
+  getCryptoPrices,
+  submitCryptoTx,
+  type PublicDonation,
+} from "@/lib/donations.functions";
+
+export const Route = createFileRoute("/donate")({
+  validateSearch: z.object({ cause: z.string().optional(), donation: z.string().optional() }),
+  head: () => ({
+    meta: [
+      { title: "Donate: Orvella Cares" },
+      { name: "description", content: "Make a crypto donation to an Orvella Cares cause." },
+      { property: "og:title", content: "Donate: Orvella Cares" },
+      { property: "og:description", content: "Make a crypto donation to an Orvella Cares cause." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Donate,
+});
+
+const amounts = [10, 25, 50, 100];
+const inputCls = "mt-2 w-full rounded-2xl border border-input bg-background px-4 py-3";
+const primaryBtn =
+  "w-full rounded-full bg-primary py-4 font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:bg-primary-deep disabled:opacity-60";
+
+function errMsg(e: unknown) {
+  return e instanceof Error && e.message
+    ? e.message
+    : "Sorry, something went wrong. Please try again.";
+}
+
+function Steps({ current }: { current: number }) {
+  const labels = ["Your details", "Pay with crypto", "Confirmation"];
+  return (
+    <ol className="mb-8 flex items-center gap-2">
+      {labels.map((label, i) => {
+        const step = i + 1;
+        const done = step < current;
+        const active = step === current;
+        return (
+          <li key={label} className="flex flex-1 items-center gap-2">
+            <span
+              className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold ${
+                done || active
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-secondary text-muted-foreground"
+              } ${active ? "ring-4 ring-primary/20" : ""}`}
+            >
+              {done ? <Check className="h-4 w-4" /> : step}
+            </span>
+            <span
+              className={`hidden text-xs font-semibold sm:block ${
+                active ? "text-primary-deep" : "text-muted-foreground"
+              }`}
+            >
+              {label}
+            </span>
+            {i < labels.length - 1 && (
+              <span className={`h-0.5 flex-1 rounded ${done ? "bg-primary" : "bg-border"}`} />
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Donate() {
+  const { cause, donation: donationParam } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const selected = causes.find((c) => c.id === cause) ?? causes[0]!;
+
+  const [amount, setAmount] = useState(25);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [coinId, setCoinId] = useState<CoinId>("BTC");
+  const [networkId, setNetworkId] = useState("bitcoin");
+  const [donation, setDonation] = useState<PublicDonation | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const formValid =
+    name.trim().length > 0 &&
+    /^\S+@\S+\.\S+$/.test(email.trim()) &&
+    amount >= 1 &&
+    amount <= 1_000_000;
+
+  // Resume a donation from the URL (page refresh or a bookmark).
+  useEffect(() => {
+    if (!donationParam || donation?.id === donationParam) return;
+    checkDonation({ data: { id: donationParam } })
+      .then(setDonation)
+      .catch(() => navigate({ search: { cause } }));
+  }, [donationParam]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function showDonation(d: PublicDonation) {
+    setDonation(d);
+    if (donationParam !== d.id)
+      navigate({ search: { cause: selected.id, donation: d.id }, replace: true });
+  }
+
+  async function run(fn: () => Promise<PublicDonation | void>) {
+    setBusy(true);
+    setError("");
+    try {
+      const d = await fn();
+      if (d) showDonation(d);
+    } catch (e) {
+      setError(errMsg(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function startOver() {
+    setDonation(null);
+    setError("");
+    navigate({ search: { cause: selected.id } });
+  }
+
+  const firstName = name.trim().split(" ")[0] ?? "";
+  const step = !donation ? 1 : donation.status === "pending" ? 2 : 3;
+
+  let body: ReactNode;
+  if (donation && donation.status !== "pending") {
+    body = (
+      <StatusView
+        donation={donation}
+        causeTitle={selected.title}
+        donorName={firstName}
+        onUpdate={showDonation}
+        onStartOver={startOver}
+      />
+    );
+  } else if (donation) {
+    body = (
+      <PayStep
+        donation={donation}
+        donorName={firstName}
+        busy={busy}
+        error={error}
+        run={run}
+        onBack={startOver}
+      />
+    );
+  } else {
+    body = (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void run(() =>
+            createDonation({
+              data: {
+                donorName: name.trim(),
+                email: email.trim(),
+                causeId: selected.id,
+                amount,
+                coin: coinId,
+                network: networkId,
+              },
+            }),
+          );
+        }}
+        className="space-y-6"
+      >
+        <Steps current={1} />
+        <h2 className="font-display text-2xl font-bold text-primary-deep">Make a donation</h2>
+        <p className="text-sm text-muted-foreground">
+          Three short steps: tell us who is giving, pick your coin, and we watch the blockchain for
+          you the moment you send.
+        </p>
+        <label className="block text-sm font-semibold">
+          Cause
+          <select
+            value={selected.id}
+            onChange={(e) => navigate({ search: { cause: e.target.value } })}
+            className={inputCls}
+          >
+            {causes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div>
+          <p className="text-sm font-semibold">Amount (USD)</p>
+          <div className="mt-2 grid grid-cols-4 gap-2">
+            {amounts.map((a) => (
+              <button
+                type="button"
+                key={a}
+                onClick={() => setAmount(a)}
+                className={`rounded-2xl border-2 py-3 font-bold transition ${
+                  amount === a
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border hover:border-primary"
+                }`}
+              >
+                ${a}
+              </button>
+            ))}
+          </div>
+          <input
+            type="number"
+            min={1}
+            max={1000000}
+            value={amount}
+            onChange={(e) => setAmount(Number(e.target.value))}
+            aria-label="Custom amount"
+            className={`${inputCls} mt-3`}
+          />
+        </div>
+        <fieldset className="rounded-3xl border border-border p-5">
+          <legend className="px-2 text-sm font-semibold">Who is giving</legend>
+          <label className="block text-sm font-semibold">
+            Your name (shown if you make the Top 10)
+            <input
+              required
+              maxLength={80}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className={inputCls}
+            />
+          </label>
+          <label className="block text-sm font-semibold">
+            Email (kept private)
+            <input
+              required
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={inputCls}
+            />
+          </label>
+        </fieldset>
+        <CoinPicker
+          coinId={coinId}
+          networkId={networkId}
+          onChange={(c, n) => {
+            setCoinId(c);
+            setNetworkId(n);
+          }}
+        />
+        {error && <p className="text-sm text-destructive">{error}</p>}
+        <button type="submit" disabled={busy || !formValid} className={primaryBtn}>
+          {busy ? "One moment…" : `Continue and donate $${amount}`}
+        </button>
+      </form>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-secondary font-sans text-foreground">
+      <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+        <Link to="/">
+          <img src="/orvellalogo.png" alt="Orvella Cares" className="h-14 w-auto" />
+        </Link>
+        <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+          <ArrowLeft className="h-4 w-4" /> Back home
+        </Link>
+      </header>
+      <main className="mx-auto grid max-w-5xl gap-8 px-6 pb-20 md:grid-cols-2">
+        <div className="h-fit overflow-hidden rounded-[2.5rem] bg-card shadow-lg">
+          <img
+            src={selected.image}
+            alt={selected.title}
+            className="aspect-[4/3] w-full rounded-b-[2.5rem] object-cover"
+          />
+          <div className="p-8">
+            <p className="text-sm font-semibold text-primary">You are supporting</p>
+            <h1 className="mt-1 font-display text-3xl font-bold text-primary-deep">
+              {selected.title}
+            </h1>
+            <p className="mt-3 text-muted-foreground">{selected.text}</p>
+            <h2 className="mt-6 font-display text-lg font-bold text-primary-deep">
+              About this cause
+            </h2>
+            <p className="mt-2 leading-relaxed text-muted-foreground">{selected.longText}</p>
+          </div>
+        </div>
+        <div className="rounded-[2.5rem] bg-card p-8 shadow-lg">
+          {donation && <Steps current={step} />}
+          {body}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function CoinPicker({
+  coinId,
+  networkId,
+  onChange,
+}: {
+  coinId: CoinId;
+  networkId: string;
+  onChange: (c: CoinId, n: string) => void;
+}) {
+  const coin = findCoin(coinId)!;
+  return (
+    <div>
+      <p className="text-sm font-semibold">Choose a coin</p>
+      <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-7 md:grid-cols-4 lg:grid-cols-7">
+        {coins.map((c) => (
+          <button
+            type="button"
+            key={c.id}
+            onClick={() => onChange(c.id, c.networks[0]!.id)}
+            title={c.name}
+            className={`flex flex-col items-center gap-1 rounded-2xl border-2 py-2 text-xs font-bold transition ${
+              coinId === c.id
+                ? "border-primary bg-secondary"
+                : "border-border hover:border-primary"
+            }`}
+          >
+            <img src={c.logo} alt="" className="h-7 w-7" />
+            {c.id}
+          </button>
+        ))}
+      </div>
+      {coin.networks.length > 1 && (
+        <label className="mt-3 block text-sm font-semibold">
+          Network
+          <select
+            value={networkId}
+            onChange={(e) => onChange(coinId, e.target.value)}
+            className={inputCls}
+          >
+            {coin.networks.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </div>
+  );
+}
+
+// ── Step 2: pay ───────────────────────────────────────────────────────
+function CopyField({ label, value }: { label: string; value: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <div className="mt-1 flex items-center gap-2 rounded-2xl border border-input bg-background px-4 py-3">
+        <code className="min-w-0 flex-1 break-all text-sm">{value}</code>
+        <button
+          type="button"
+          aria-label={`Copy ${label}`}
+          className="shrink-0 text-primary"
+          onClick={() => {
+            void navigator.clipboard.writeText(value);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          }}
+        >
+          {copied ? <Check className="h-5 w-5" /> : <Copy className="h-5 w-5" />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PayStep({
+  donation,
+  donorName,
+  busy,
+  error,
+  run,
+  onBack,
+}: {
+  donation: PublicDonation;
+  donorName: string;
+  busy: boolean;
+  error: string;
+  run: (fn: () => Promise<PublicDonation | void>) => Promise<void>;
+  onBack: () => void;
+}) {
+  const [input, setInput] = useState("");
+  const prices = useQuery({
+    queryKey: ["crypto-prices"],
+    queryFn: () => getCryptoPrices(),
+    refetchInterval: 60_000,
+  });
+  const coin = findCoin(donation.coin!)!;
+  const network = coin.networks.find((n) => n.id === donation.network)!;
+  const price = prices.data?.[coin.id];
+  const approx = price
+    ? (donation.pledgedUsd / price).toPrecision(6).replace(/\.?0+$/, "")
+    : null;
+
+  return (
+    <form
+      className="space-y-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void run(() => submitCryptoTx({ data: { id: donation.id, txHash: input } }));
+      }}
+    >
+      <button type="button" onClick={onBack} className="text-sm font-semibold text-primary">
+        ← Change details
+      </button>
+      <div className="flex items-center gap-3">
+        <img src={coin.logo} alt={coin.name} className="h-10 w-10" />
+        <div>
+          <h2 className="font-display text-2xl font-bold text-primary-deep">
+            {donorName ? `Thanks, ${donorName}. Send ` : "Send "}
+            {coin.name}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            ${donation.pledgedUsd}
+            {approx && (
+              <>
+                {" "}
+                ≈{" "}
+                <strong>
+                  {approx} {coin.id}
+                </strong>
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+      <p className="rounded-2xl bg-secondary px-4 py-3 text-sm">
+        Only send <strong>{coin.id}</strong> on the <strong>{network.label}</strong> network.
+        Anything else may be lost.
+      </p>
+      <div className="flex justify-center rounded-3xl bg-white p-4">
+        <QRCodeSVG
+          value={coin.address}
+          size={176}
+          imageSettings={{ src: coin.logo, height: 36, width: 36, excavate: true }}
+        />
+      </div>
+      <CopyField label={`${coin.id} address`} value={coin.address} />
+      <label className="block text-sm font-semibold">
+        After sending, paste your transaction ID (hash)
+        <input
+          required
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="e.g. 0x3a1f… or a block explorer link"
+          className={inputCls}
+        />
+        <span className="mt-1 block text-xs font-normal text-muted-foreground">
+          Find it in your wallet or exchange under the transaction details (called "TxID", "hash"
+          or "signature").
+        </span>
+      </label>
+      {(error || donation.message) && (
+        <p className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {error || donation.message}
+        </p>
+      )}
+      <button type="submit" disabled={busy || !input.trim()} className={primaryBtn}>
+        {busy ? "Checking the blockchain…" : "I've paid"}
+      </button>
+    </form>
+  );
+}
+
+// ── Step 3: status ────────────────────────────────────────────────────
+function StatusView({
+  donation,
+  causeTitle,
+  donorName,
+  onUpdate,
+  onStartOver,
+}: {
+  donation: PublicDonation;
+  causeTitle: string;
+  donorName: string;
+  onUpdate: (d: PublicDonation) => void;
+  onStartOver: () => void;
+}) {
+  const [checking, setChecking] = useState(false);
+  const recheck = async () => {
+    setChecking(true);
+    try {
+      onUpdate(await checkDonation({ data: { id: donation.id } }));
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  // Keep checking automatically while the blockchain is still confirming.
+  useEffect(() => {
+    if (donation.status !== "awaiting_confirmation") return;
+    const t = setInterval(() => void recheck(), 20_000);
+    return () => clearInterval(t);
+  }, [donation.status, donation.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const wrap = (icon: ReactNode, title: string, children: ReactNode) => (
+    <div className="flex h-full flex-col items-center justify-center text-center">
+      {icon}
+      <h2 className="mt-4 font-display text-3xl font-bold text-primary-deep">{title}</h2>
+      {children}
+    </div>
+  );
+
+  if (donation.status === "confirmed") {
+    const usd = donation.receivedUsd ?? donation.pledgedUsd;
+    return wrap(
+      <Heart className="h-14 w-14 fill-primary text-primary" />,
+      "Payment confirmed!",
+      <>
+        <p className="mt-2 text-lg font-semibold text-primary">
+          Thank you{donorName ? `, ${donorName}` : ""}.
+        </p>
+        <p className="mt-2 text-muted-foreground">
+          We received ${usd.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+          {donation.cryptoAmount && donation.coin
+            ? ` (${donation.cryptoAmount} ${donation.coin})`
+            : ""}{" "}
+          for {causeTitle}. It means the world.
+        </p>
+        <Link
+          to="/"
+          className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground"
+        >
+          Back home
+        </Link>
+      </>,
+    );
+  }
+  if (donation.status === "awaiting_confirmation") {
+    return wrap(
+      <Loader2 className="h-14 w-14 animate-spin text-primary" />,
+      "Checking your payment…",
+      <>
+        <p className="mt-2 text-muted-foreground">{donation.message}</p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          This page checks again automatically. You can leave it open.
+        </p>
+        <button
+          type="button"
+          onClick={() => void recheck()}
+          disabled={checking}
+          className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:opacity-60"
+        >
+          {checking ? "Checking…" : "Check now"}
+        </button>
+      </>,
+    );
+  }
+  if (donation.status === "awaiting_review") {
+    return wrap(
+      <Check className="h-14 w-14 text-primary" />,
+      "Thank you!",
+      <>
+        <p className="mt-2 text-muted-foreground">{donation.message}</p>
+        <Link
+          to="/"
+          className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground"
+        >
+          Back home
+        </Link>
+      </>,
+    );
+  }
+  return wrap(
+    <XCircle className="h-14 w-14 text-destructive" />,
+    "Payment not completed",
+    <>
+      <p className="mt-2 text-muted-foreground">{donation.message}</p>
+      <button
+        type="button"
+        onClick={onStartOver}
+        className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground"
+      >
+        Try again
+      </button>
+    </>,
+  );
+}
