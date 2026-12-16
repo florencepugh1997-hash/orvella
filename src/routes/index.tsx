@@ -35,6 +35,8 @@ function Index() {
             <Link to="/about" className="hidden hover:text-primary sm:inline">About</Link>
             <a href="#causes" className="hidden hover:text-primary sm:inline">Causes</a>
             <a href="#leaderboard" className="hidden hover:text-primary sm:inline">Top Givers</a>
+            <Link to="/transparency" className="hidden hover:text-primary lg:inline">Transparency</Link>
+            <Link to="/team" className="hidden hover:text-primary lg:inline">Team</Link>
             <Link to="/donate" search={{}} className="rounded-full bg-primary px-5 py-2.5 text-primary-foreground transition hover:bg-primary-deep">
               Donate
             </Link>
@@ -108,7 +110,8 @@ function Index() {
                   <p className="mt-2 flex-1 text-sm text-muted-foreground sm:text-base">{c.text}</p>
                   <Link to="/donate" search={{ cause: c.id }}
                     className="mt-4 inline-flex items-center justify-center rounded-full bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-deep sm:mt-5 sm:px-6 sm:py-3 sm:text-base">
-                    Donate to this cause
+                    <span className="sm:hidden">Donate</span>
+                    <span className="hidden sm:inline">Donate to this cause</span>
                   </Link>
                 </div>
               </article>
