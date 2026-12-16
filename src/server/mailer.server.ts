@@ -16,8 +16,9 @@ export function brandedEmail(innerHtml: string) {
 <html>
 <body style="margin:0;padding:24px;background:#eaf4ee;font-family:Georgia,'Times New Roman',serif;color:#123f2e;">
 <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dfe9e2;">
-  <div style="background:#eaf4ee;padding:20px 24px;text-align:center;">
-    <img src="${url}/orvellalogo.png" alt="Orvella Cares" height="44" style="height:44px;width:auto;" />
+  <div style="background:#eaf4ee;padding:24px 24px 18px;text-align:center;">
+    <img src="${url}/orvellalogo.png" alt="Orvella Cares" height="64" style="height:64px;width:auto;" />
+    <div style="margin-top:10px;font-size:14px;letter-spacing:3px;font-weight:bold;color:#123f2e;">ORVELLA CARES</div>
   </div>
   <div style="padding:28px 28px 8px;font-size:16px;line-height:1.6;">
 ${innerHtml}
