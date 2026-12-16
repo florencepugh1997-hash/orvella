@@ -94,10 +94,10 @@ function Index() {
           </div>
           <div className="mt-14 grid grid-cols-2 gap-4 sm:gap-8 lg:grid-cols-3">
             {causes.map((c) => (
-              <article key={c.id} className="group flex flex-col overflow-hidden rounded-[2rem] bg-card shadow-md ring-1 ring-border transition hover:-translate-y-1 hover:shadow-xl">
+              <article key={c.id} className="group flex flex-col overflow-hidden rounded-[2rem] bg-card shadow-md ring-1 ring-border transition hover:shadow-xl">
                 <div className="overflow-hidden rounded-b-[2rem]">
                   <img src={c.image} alt={c.title} loading="lazy" width={1472} height={1104}
-                    className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105" />
+                    className="aspect-[4/3] w-full object-cover" />
                 </div>
                 <div className="flex flex-1 flex-col p-4 sm:p-6">
                   <h3 className="font-display text-base font-bold text-primary-deep sm:text-xl">{c.title}</h3>

@@ -179,10 +179,10 @@ export function ImpactStories() {
                 type="button"
                 key={s.title}
                 onClick={() => setOpen(i)}
-                className="group flex cursor-pointer flex-col overflow-hidden rounded-[2rem] bg-card text-left shadow-md ring-1 ring-border transition hover:-translate-y-1 hover:shadow-xl"
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-[2rem] bg-card text-left shadow-md ring-1 ring-border transition hover:shadow-xl"
               >
                 <img src={cause.image} alt={cause.title} loading="lazy"
-                  className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" />
+                  className="aspect-[16/10] w-full object-cover" />
                 <div className="flex flex-1 flex-col p-6">
                   <span className="self-start rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">{s.tag}</span>
                   <h3 className="mt-3 font-display text-xl font-bold text-primary-deep">{s.title}</h3>
@@ -416,12 +416,12 @@ export function CommunityImpact() {
         </div>
         <div className="mt-14 grid gap-8 md:grid-cols-3">
           {regions.map((r) => (
-            <article key={r.name} className="group flex flex-col overflow-hidden rounded-[2rem] bg-card shadow-md ring-1 ring-border transition hover:-translate-y-1 hover:shadow-xl">
+            <article key={r.name} className="group flex flex-col overflow-hidden rounded-[2rem] bg-card shadow-md ring-1 ring-border transition hover:shadow-xl">
               <img
                 src={r.image}
                 alt={r.imageAlt}
                 loading="lazy"
-                className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105"
+                className="aspect-[16/10] w-full object-cover"
               />
               <div className="flex flex-1 flex-col p-8">
                 <div className="flex items-center gap-3">
@@ -538,7 +538,7 @@ export function NewsUpdates() {
               type="button"
               key={u.title}
               onClick={() => setOpen(i)}
-              className="cursor-pointer rounded-[2rem] bg-card p-8 text-left shadow-sm ring-1 ring-border transition hover:-translate-y-1 hover:shadow-xl"
+              className="cursor-pointer rounded-[2rem] bg-card p-8 text-left shadow-sm ring-1 ring-border transition hover:shadow-xl"
             >
               <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{u.date}</span>
               <h3 className="mt-4 font-display text-xl font-bold text-primary-deep">{u.title}</h3>
