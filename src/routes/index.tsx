@@ -32,7 +32,7 @@ function Index() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <img src="/orvellalogo.png" alt="Orvella Cares" className="h-12 w-auto" />
           <nav className="flex items-center gap-6 text-sm font-semibold">
-            <a href="#about" className="hidden hover:text-primary sm:inline">About</a>
+            <Link to="/about" className="hidden hover:text-primary sm:inline">About</Link>
             <a href="#causes" className="hidden hover:text-primary sm:inline">Causes</a>
             <a href="#leaderboard" className="hidden hover:text-primary sm:inline">Top Givers</a>
             <Link to="/donate" search={{}} className="rounded-full bg-primary px-5 py-2.5 text-primary-foreground transition hover:bg-primary-deep">
@@ -51,10 +51,10 @@ function Index() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-14 md:grid-cols-2 md:pb-24 md:pt-20">
           <div>
             <Eyebrow className="text-primary-foreground md:text-primary">Orvella Cares</Eyebrow>
-            <h1 className="mt-4 font-display text-4xl font-bold leading-tight text-primary-foreground md:text-6xl md:text-foreground">
+            <h1 className="mt-4 font-display text-3xl font-bold leading-tight text-primary-foreground md:text-5xl md:text-foreground">
               Someone you will never meet needs a hand today.
             </h1>
-            <p className="mt-5 max-w-md text-lg text-primary-foreground/85 md:text-muted-foreground">
+            <p className="mt-5 max-w-md text-base text-primary-foreground/85 md:text-muted-foreground">
               Orvella Cares is a nonprofit fighting for the kids, mothers, elders and families that everything else overlooks. Pick a cause, give what you can, and we will show you what your money bought, down to the last exercise book.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -77,13 +77,16 @@ function Index() {
       <section id="about" className="border-b border-border bg-secondary py-20">
         <div className="mx-auto max-w-3xl px-6">
           <Eyebrow>Who we are</Eyebrow>
-          <h2 className="mt-3 font-display text-4xl font-bold text-foreground">A bridge between want and willing</h2>
-          <p className="mt-5 text-lg text-muted-foreground">
+          <h2 className="mt-3 font-display text-3xl font-bold text-foreground">A bridge between want and willing</h2>
+          <p className="mt-5 text-base text-muted-foreground">
             We are a nonprofit organization, and we fight one battle: the gap between people who can help and people who need it. A student with talent but no fees. A mother with no one to teach her. A village with water a hundred metres away and no pump to bring it up.
           </p>
           <p className="mt-4 text-muted-foreground">
             So we built the bridge. You choose a cause and give what you can. We pass the money to the volunteers and partners on the ground who know the families by name, and we pay suppliers directly so it lands where it should. Then we come back and tell you what happened, with numbers and photos the families have agreed to share. That loop, gift to receipt, is the whole promise.
           </p>
+          <Link to="/about" className="mt-6 inline-block font-semibold text-primary hover:text-primary-deep">
+            Read the full story
+          </Link>
           <ImpactStats />
         </div>
       </section>
@@ -92,7 +95,7 @@ function Index() {
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-2xl">
             <Eyebrow>The causes</Eyebrow>
-            <h2 className="mt-3 font-display text-4xl font-bold text-foreground">Choose who you'd like to help</h2>
+            <h2 className="mt-3 font-display text-3xl font-bold text-foreground">Choose who you'd like to help</h2>
             <p className="mt-4 text-muted-foreground">Every cause here has people working on it every day, and one is a personal fight we are following closely. Pick the one closest to your heart and give what you can.</p>
           </div>
           <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
@@ -137,7 +140,9 @@ function Index() {
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-foreground">Explore</p>
             <nav className="mt-4 flex flex-col gap-2 text-sm text-muted-foreground">
-              <a href="#about" className="hover:text-primary">About</a>
+              <Link to="/about" className="hover:text-primary">About</Link>
+              <Link to="/transparency" className="hover:text-primary">Transparency</Link>
+              <Link to="/team" className="hover:text-primary">Team</Link>
               <a href="#causes" className="hover:text-primary">Causes</a>
               <a href="#faq" className="hover:text-primary">FAQ</a>
               <a href="#contact" className="hover:text-primary">Contact</a>

@@ -38,7 +38,7 @@ export function Leaderboard() {
       <div className="mx-auto max-w-5xl px-6">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Top givers</p>
-          <h2 className="mt-3 font-display text-4xl font-bold text-foreground">Our Top 10 Givers</h2>
+          <h2 className="mt-3 font-display text-3xl font-bold text-foreground">Our Top 10 Givers</h2>
           <p className="mt-4 text-muted-foreground">A heartfelt thank you to the generous hearts leading the way.</p>
         </div>
         <div className="mt-14 grid grid-cols-3 items-end gap-4">
@@ -52,7 +52,7 @@ export function Leaderboard() {
                 <div className={`mt-2 grid place-items-center rounded-full bg-primary font-bold text-primary-foreground ring-4 ${rank === 1 ? "h-20 w-20 text-2xl ring-gold" : rank === 2 ? "h-16 w-16 text-xl ring-silver" : "h-16 w-16 text-xl ring-bronze"}`}>
                   {initials(d.name)}
                 </div>
-                <p className="mt-3 font-display text-lg font-bold text-primary-deep">{d.name}</p>
+                <p className="mt-3 font-display text-base font-bold text-primary-deep">{d.name}</p>
                 <p className="text-xs text-muted-foreground">{d.country}</p>
                 <p className="text-sm font-semibold text-primary">{fmt(d.total)}</p>
                 <span className="mt-2 rounded-full bg-secondary px-3 py-0.5 text-xs font-bold text-primary-deep">#{rank}</span>

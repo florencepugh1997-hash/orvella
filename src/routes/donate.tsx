@@ -175,7 +175,7 @@ function Donate() {
         className="space-y-6"
       >
         <Steps current={1} />
-        <h2 className="font-display text-2xl font-bold text-primary-deep">Make a donation</h2>
+        <h2 className="font-display text-xl font-bold text-primary-deep">Make a donation</h2>
         <p className="text-sm text-muted-foreground">
           Three short steps: tell us who is giving, pick your coin, and we watch the blockchain for
           you the moment you send.
@@ -280,7 +280,7 @@ function Donate() {
           />
           <div className="p-8">
             <p className="text-sm font-semibold text-primary">You are supporting</p>
-            <h1 className="mt-1 font-display text-3xl font-bold text-primary-deep">
+            <h1 className="mt-1 font-display text-2xl font-bold text-primary-deep">
               {selected.title}
             </h1>
             <p className="mt-3 text-muted-foreground">{selected.text}</p>
@@ -417,7 +417,7 @@ function PayStep({
       <div className="flex items-center gap-3">
         <img src={coin.logo} alt={coin.name} className="h-10 w-10" />
         <div>
-          <h2 className="font-display text-2xl font-bold text-primary-deep">
+          <h2 className="font-display text-xl font-bold text-primary-deep">
             {donorName ? `Thanks, ${donorName}. Send ` : "Send "}
             {coin.name}
           </h2>
@@ -507,7 +507,7 @@ function StatusView({
   const wrap = (icon: ReactNode, title: string, children: ReactNode) => (
     <div className="flex h-full flex-col items-center justify-center text-center">
       {icon}
-      <h2 className="mt-4 font-display text-3xl font-bold text-primary-deep">{title}</h2>
+      <h2 className="mt-4 font-display text-2xl font-bold text-primary-deep">{title}</h2>
       {children}
     </div>
   );

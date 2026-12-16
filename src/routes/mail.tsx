@@ -119,14 +119,14 @@ function MailPage() {
           </Link>
         </header>
 
-        <h1 className="mt-8 font-display text-3xl font-bold text-primary-deep">Mailbox</h1>
+        <h1 className="mt-8 font-display text-2xl font-bold text-primary-deep">Mailbox</h1>
         <p className="mt-2 text-muted-foreground">
           Every thank-you note and newsletter message lives here. Messages marked "logged" were
           stored instead of delivered because RESEND_API_KEY is not set in .env yet.
         </p>
 
         <section className="mt-8 rounded-2xl bg-card p-8 shadow-sm ring-1 ring-border">
-          <h2 className="font-display text-xl font-bold text-primary-deep">Write an email</h2>
+          <h2 className="font-display text-lg font-bold text-primary-deep">Write an email</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Send to everyone on the newsletter list, or to specific email addresses.
           </p>
@@ -207,7 +207,7 @@ function MailPage() {
         </section>
 
         <section className="mt-8">
-          <h2 className="font-display text-xl font-bold text-primary-deep">
+          <h2 className="font-display text-lg font-bold text-primary-deep">
             Inbox ({CONTACT_INBOX})
           </h2>
           <div className="mt-4 space-y-3">
@@ -239,7 +239,7 @@ function MailPage() {
         </section>
 
         <section className="mt-8">
-          <h2 className="font-display text-xl font-bold text-primary-deep">Outbox</h2>
+          <h2 className="font-display text-lg font-bold text-primary-deep">Outbox</h2>
           <div className="mt-4 space-y-3">
             {outbox.length === 0 && (
               <p className="rounded-lg bg-card p-6 text-muted-foreground shadow-sm ring-1 ring-border">
