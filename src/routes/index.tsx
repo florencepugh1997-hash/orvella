@@ -7,9 +7,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Orvella Cares: Give hope where it's needed most" },
-      { name: "description", content: "Support children in slums, cancer patients, families facing hunger and more with Orvella Cares." },
+      { name: "description", content: "Orvella Cares is a nonprofit fighting for children, cancer patients, families facing hunger and more." },
       { property: "og:title", content: "Orvella Cares: Give hope where it's needed most" },
-      { property: "og:description", content: "Support children in slums, cancer patients, families facing hunger and more." },
+      { property: "og:description", content: "A nonprofit fighting for children, cancer patients and families facing hunger." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -55,7 +55,7 @@ function Index() {
               Someone you will never meet needs a hand today.
             </h1>
             <p className="mt-5 max-w-md text-lg text-primary-foreground/85 md:text-muted-foreground">
-              Orvella Cares connects small gifts from people like you to the kids, mothers, elders and families who need them. Pick a cause, give what you can, and we will show you what your money bought, down to the last exercise book.
+              Orvella Cares is a nonprofit fighting for the kids, mothers, elders and families that everything else overlooks. Pick a cause, give what you can, and we will show you what your money bought, down to the last exercise book.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#causes" className="rounded-full bg-primary px-7 py-3.5 font-semibold text-primary-foreground transition hover:bg-primary-deep">See who needs help</a>
@@ -70,12 +70,16 @@ function Index() {
         </div>
       </section>
 
+      <div className="border-b border-border bg-primary px-6 py-4 text-center text-sm font-semibold text-primary-foreground">
+        A nonprofit fighting for clean water, school fees, medicine and meals, across Africa, Asia and India.
+      </div>
+
       <section id="about" className="border-b border-border bg-secondary py-20">
         <div className="mx-auto max-w-3xl px-6">
           <Eyebrow>Who we are</Eyebrow>
           <h2 className="mt-3 font-display text-4xl font-bold text-foreground">A bridge between want and willing</h2>
           <p className="mt-5 text-lg text-muted-foreground">
-            We started Orvella Cares after seeing the same gap over and over: organisations doing good work and people who wanted to help, never meeting. A student with talent but no fees. A mother with no one to teach her. A village with water a hundred metres away and no pump to bring it up.
+            We are a nonprofit organization, and we fight one battle: the gap between people who can help and people who need it. A student with talent but no fees. A mother with no one to teach her. A village with water a hundred metres away and no pump to bring it up.
           </p>
           <p className="mt-4 text-muted-foreground">
             So we built the bridge. You choose a cause and give what you can. We pass the money to the volunteers and partners on the ground who know the families by name, and we pay suppliers directly so it lands where it should. Then we come back and tell you what happened, with numbers and photos the families have agreed to share. That loop, gift to receipt, is the whole promise.
@@ -127,7 +131,7 @@ function Index() {
           <div>
             <img src="/orvellalogo.png" alt="Orvella Cares" className="h-10 w-auto" />
             <p className="mt-4 text-sm text-muted-foreground">
-              We find the need. You bring the help. We both check the receipts.
+              A nonprofit fighting for children, patients, families and elders. We find the need, you bring the help, and we both check the receipts.
             </p>
           </div>
           <div>
