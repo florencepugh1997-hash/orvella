@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { mailMessages, type MailMessage } from "@/server/db.server";
 
-export const CONTACT_INBOX = "hello@orvellacares.com";
+export const CONTACT_INBOX = "hello@orvellacares.org";
 
 export const submitContact = createServerFn({ method: "POST" })
   .validator(

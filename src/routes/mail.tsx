@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, Inbox, Send } from "lucide-react";
+import { CONTACT_INBOX } from "@/lib/contact.functions";
 import { adminListMails, sendNewsletterEmail } from "@/lib/mail.functions";
 
 export const Route = createFileRoute("/mail")({
@@ -207,7 +208,7 @@ function MailPage() {
 
         <section className="mt-8">
           <h2 className="font-display text-xl font-bold text-primary-deep">
-            Inbox (hello@orvellacares.com)
+            Inbox ({CONTACT_INBOX})
           </h2>
           <div className="mt-4 space-y-3">
             {inbox.length === 0 && (
