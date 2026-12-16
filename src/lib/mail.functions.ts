@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { timingSafeEqual } from "node:crypto";
 import { mailMessages, newsletterSubscribers } from "@/server/db.server";
-import { sendMail } from "@/server/mailer.server";
+import { brandedEmail, escapeHtml, sendMail } from "@/server/mailer.server";
 
 function checkAdmin(password: string) {
   const expected = process.env["ADMIN_PASSWORD"];
@@ -50,8 +50,14 @@ export const sendNewsletterEmail = createServerFn({ method: "POST" })
       recipients = data.emails ?? [];
       if (recipients.length === 0) throw new Error("Add at least one email address.");
     }
+    const html = brandedEmail(
+      data.message
+        .split(/\n{2,}|\n/)
+        .map((p) => `<p style="margin:0 0 16px;">${escapeHtml(p)}</p>`)
+        .join(""),
+    );
     for (const email of recipients) {
-      await sendMail({ to: [email], subject: data.subject, text: data.message });
+      await sendMail({ to: [email], subject: data.subject, text: data.message, html });
     }
     return { sent: recipients.length };
   });

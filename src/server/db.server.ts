@@ -76,6 +76,7 @@ export type MailMessage = {
   from?: string | undefined;
   subject: string;
   text: string;
+  html?: string | undefined;
   status: "sent" | "logged" | "received";
   createdAt: Date;
 };

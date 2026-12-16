@@ -1,10 +1,39 @@
 import { mailMessages, type MailMessage } from "@/server/db.server";
 
-export type MailInput = { to: string[]; subject: string; text: string };
+export type MailInput = { to: string[]; subject: string; text: string; html?: string };
+
+export function siteUrl() {
+  return process.env["SITE_URL"] ?? "https://orvellacares.org";
+}
+
+export function escapeHtml(s: string) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+export function brandedEmail(innerHtml: string) {
+  const url = siteUrl();
+  return `<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:24px;background:#eaf4ee;font-family:Georgia,'Times New Roman',serif;color:#123f2e;">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dfe9e2;">
+  <div style="background:#eaf4ee;padding:20px 24px;text-align:center;">
+    <img src="${url}/orvellalogo.png" alt="Orvella Cares" height="44" style="height:44px;width:auto;" />
+  </div>
+  <div style="padding:28px 28px 8px;font-size:16px;line-height:1.6;">
+${innerHtml}
+  </div>
+  <div style="padding:16px 28px 24px;border-top:1px solid #eaf4ee;margin-top:20px;">
+    <p style="margin:0;font-size:12px;color:#5b6b60;">Orvella Cares · Together we lift each other up</p>
+    <p style="margin:6px 0 0;font-size:12px;color:#5b6b60;">Reply any time: hello@orvellacares.org</p>
+  </div>
+</div>
+</body>
+</html>`;
+}
 
 // Sends through Resend when RESEND_API_KEY is set. Without a key the message is
 // stored in the outbox collection instead, so nothing is silently lost.
-export async function sendMail({ to, subject, text }: MailInput) {
+export async function sendMail({ to, subject, text, html }: MailInput) {
   const key = process.env["RESEND_API_KEY"];
   let status: "sent" | "logged" = "logged";
   if (key) {
@@ -16,6 +45,7 @@ export async function sendMail({ to, subject, text }: MailInput) {
         to,
         subject,
         text,
+        html,
       }),
     });
     if (!res.ok) throw new Error(`Email provider responded ${res.status}`);
@@ -26,6 +56,13 @@ export async function sendMail({ to, subject, text }: MailInput) {
     );
   }
   const col = await mailMessages();
-  const doc: Omit<MailMessage, "_id"> = { to, subject, text, status, createdAt: new Date() };
+  const doc: Omit<MailMessage, "_id"> = {
+    to,
+    subject,
+    text,
+    html,
+    status,
+    createdAt: new Date(),
+  };
   await col.insertOne(doc as MailMessage);
 }

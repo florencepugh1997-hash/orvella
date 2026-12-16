@@ -7,7 +7,7 @@ import { timingSafeEqual } from "node:crypto";
 import { causes } from "@/lib/causes";
 import { findCoin, type CoinId, type NetworkId } from "@/lib/payment-config";
 import { donations, type Donation, type DonationStatus } from "@/server/db.server";
-import { sendMail } from "@/server/mailer.server";
+import { brandedEmail, escapeHtml, sendMail } from "@/server/mailer.server";
 import { usdPrices, verifyCryptoTx } from "@/server/verify-crypto.server";
 
 // ── shared helpers ────────────────────────────────────────────────────
@@ -80,11 +80,20 @@ async function sendThankYou(d: Donation, usd: number) {
     "With gratitude,",
     "The Orvella Cares team",
   ].join("\n");
+  const amount = `$${usd.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  const html = brandedEmail(`
+    <p style="margin:0 0 16px;font-size:20px;font-weight:bold;">Thank you, ${escapeHtml(first)}.</p>
+    <p style="margin:0 0 16px;">We received <strong>${escapeHtml(amount)}</strong> for ${escapeHtml(title)}.</p>
+    <p style="margin:0 0 16px;">That money goes straight to the cause you picked, and we will share how it was used in the next update.</p>
+    <p style="margin:0 0 16px;">Your gift means the world.</p>
+    <p style="margin:0;">With gratitude,<br />The Orvella Cares team</p>
+  `);
   try {
     await sendMail({
       to: [d.email],
       subject: `Thank you, ${first}: your gift to ${title}`,
       text,
+      html,
     });
   } catch (e) {
     console.error("thank-you email failed", e);
