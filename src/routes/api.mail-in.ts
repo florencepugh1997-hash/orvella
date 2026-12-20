@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/mail-in")({
         } catch {
           return new Response("Bad json", { status: 400 });
         }
-        const { from, to, subject, text } = body;
+        const { from, to, subject, text, html } = body;
         if (typeof to !== "string" || !to.includes("@"))
           return new Response("Bad payload", { status: 400 });
 
@@ -28,6 +28,7 @@ export const Route = createFileRoute("/api/mail-in")({
           from: typeof from === "string" ? from : undefined,
           subject: typeof subject === "string" ? subject.slice(0, 200) : "(no subject)",
           text: typeof text === "string" ? text.slice(0, 20000) : "",
+          html: typeof html === "string" && html ? html.slice(0, 200000) : undefined,
           status: "received",
           createdAt: new Date(),
         };

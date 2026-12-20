@@ -18,14 +18,21 @@ export default {
     const raw = await new Response(message.raw).text();
     const { headers, body } = splitRaw(raw);
     const pick = (name) => headers[name] ?? "";
+    const type = pick("content-type");
 
     let text = "";
-    const type = pick("content-type");
+    let html = "";
     if (/multipart/i.test(type)) {
       const m = type.match(/boundary="([^"]+)"|boundary=([^;\s]+)/);
-      text = plainPart(body, m ? m[1] ?? m[2] : "");
+      const parts = splitParts(body, m ? m[1] ?? m[2] : "");
+      text = findPart(parts, "text/plain");
+      html = findPart(parts, "text/html");
     }
-    if (!text) text = /html/i.test(type) ? stripTags(body) : decodeQP(body);
+    if (!text && !html) {
+      if (/html/i.test(type)) html = decodeQP(body);
+      else text = decodeQP(body);
+    }
+    if (!text) text = stripTags(html);
 
     const res = await fetch(`${env.APP_URL}/api/mail-in`, {
       method: "POST",
@@ -38,6 +45,7 @@ export default {
         to: addressOf(pick("to")) || message.to,
         subject: decodeWords(pick("subject")) || "(no subject)",
         text: text.slice(0, 20000),
+        html: html.slice(0, 200000),
       }),
     });
     if (!res.ok) console.error("mail-in post failed:", res.status);
@@ -57,15 +65,22 @@ function splitRaw(raw) {
   return { headers, body };
 }
 
-function plainPart(body, boundary) {
-  if (!boundary) return "";
-  for (const part of body.split(`--${boundary}`)) {
-    if (!part || part.trim() === "--") continue;
-    const hIdx = part.search(/\r?\n\r?\n/);
+function splitParts(body, boundary) {
+  if (!boundary) return [];
+  return body
+    .split(`--${boundary}`)
+    .map((p) => p.replace(/^--/, ""))
+    .filter((p) => p.trim() && p.trim() !== "--");
+}
+
+function findPart(parts, mime) {
+  for (const p of parts) {
+    const hIdx = p.search(/\r?\n\r?\n/);
     if (hIdx === -1) continue;
-    const head = part.slice(0, hIdx);
-    const content = part.slice(hIdx).replace(/^\r?\n\r?\n/, "");
-    if (/content-type:\s*text\/plain/i.test(head)) return decodeQP(content);
+    const head = p.slice(0, hIdx);
+    if (new RegExp(`content-type:\\s*${mime}`, "i").test(head)) {
+      return decodeQP(p.slice(hIdx).replace(/^\r?\n\r?\n/, ""));
+    }
   }
   return "";
 }

@@ -132,6 +132,14 @@ function inView(m: MailRow, v: View) {
   return folder === v;
 }
 
+// Make links inside received HTML open in a new tab so a sandboxed iframe can
+// never navigate the mailbox itself away.
+function renderableHtml(html: string) {
+  return html.replace(/<a\s([^>]*)>/gi, (whole, attrs: string) =>
+    /target=/i.test(attrs) ? whole : `<a ${attrs} target="_blank" rel="noopener noreferrer">`,
+  );
+}
+
 function snippet(m: MailRow) {
   const flat = m.text.replace(/\s+/g, " ").trim();
   return flat.length > 110 ? `${flat.slice(0, 110)}…` : flat;
@@ -243,6 +251,10 @@ function MailPage() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
+  const [showHtml, setShowHtml] = useState(true);
+  useEffect(() => {
+    setShowHtml(true);
+  }, [selectedId]);
   const [selectMode, setSelectMode] = useState(false);
   const [selection, setSelection] = useState<string[]>([]);
   const pressTimer = useRef<number | null>(null);
@@ -751,20 +763,49 @@ function MailPage() {
                   {addressLine(selected)} · {new Date(selected.createdAt).toLocaleString()} ·{" "}
                   <span className="font-semibold text-primary">{selected.status}</span>
                 </p>
-                <pre className="mt-5 whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground">
-                  {selected.text}
-                </pre>
-                {selected.html && (
-                  <details className="mt-5">
-                    <summary className="cursor-pointer text-xs font-semibold text-primary">
-                      View design preview
-                    </summary>
-                    <iframe
-                      title={selected.subject}
-                      srcDoc={selected.html}
-                      className="mt-3 h-96 w-full rounded-lg border border-border bg-white"
-                    />
-                  </details>
+                {selected.html ? (
+                  <div className="mt-5">
+                    <div className="mb-2 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowHtml(true)}
+                        className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                          showHtml
+                            ? "border-primary bg-secondary text-primary"
+                            : "border-border text-muted-foreground hover:border-primary"
+                        }`}
+                      >
+                        Rendered
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowHtml(false)}
+                        className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                          !showHtml
+                            ? "border-primary bg-secondary text-primary"
+                            : "border-border text-muted-foreground hover:border-primary"
+                        }`}
+                      >
+                        Plain text
+                      </button>
+                    </div>
+                    {showHtml ? (
+                      <iframe
+                        title={selected.subject}
+                        sandbox="allow-popups allow-popups-to-escape-sandbox"
+                        srcDoc={renderableHtml(selected.html)}
+                        className="h-[70vh] w-full rounded-lg border border-border bg-white"
+                      />
+                    ) : (
+                      <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground">
+                        {selected.text}
+                      </pre>
+                    )}
+                  </div>
+                ) : (
+                  <pre className="mt-5 whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground">
+                    {selected.text}
+                  </pre>
                 )}
               </div>
             </div>
