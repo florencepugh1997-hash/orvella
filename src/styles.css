@@ -180,3 +180,19 @@ select,
 textarea {
   font-size: 16px;
 }
+
+/* Split-second green shine on a tapped message row, before it opens. */
+@keyframes tap-flash {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--color-primary) 55%, transparent);
+    background-color: color-mix(in oklch, var(--color-primary) 20%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+    background-color: transparent;
+  }
+}
+
+.tap-flash {
+  animation: tap-flash 0.35s ease-out;
+}

@@ -146,6 +146,18 @@ function MailPage() {
 
   const isMobile = () => window.matchMedia("(max-width: 639px)").matches;
 
+  const [flashId, setFlashId] = useState<string | null>(null);
+
+  // Tap shines the row green for a split second, then opens it.
+  const tapMail = (m: MailRow) => {
+    if (flashId) return;
+    setFlashId(m.id);
+    window.setTimeout(() => {
+      openMail(m);
+      setFlashId(null);
+    }, 220);
+  };
+
   const openMail = (m: MailRow) => {
     if (m.status === "draft") {
       setCompose({
@@ -353,13 +365,13 @@ function MailPage() {
               key={m.id}
               role="button"
               tabIndex={0}
-              onClick={() => openMail(m)}
+              onClick={() => tapMail(m)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") openMail(m);
+                if (e.key === "Enter") tapMail(m);
               }}
               className={`cursor-pointer border-b border-border px-4 py-3 transition hover:bg-secondary/50 ${
                 selectedId === m.id ? "bg-secondary/70" : "bg-card"
-              }`}
+              } ${flashId === m.id ? "tap-flash" : ""}`}
             >
               <div className="flex items-center gap-2">
                 <button
