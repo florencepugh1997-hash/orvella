@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import {
   Archive,
   ArrowLeft,
+  Check,
   FileText,
   Inbox,
   Mail,
@@ -242,6 +243,66 @@ function MailPage() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
+  const [selectMode, setSelectMode] = useState(false);
+  const [selection, setSelection] = useState<string[]>([]);
+  const pressTimer = useRef<number | null>(null);
+  const pressStart = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const suppressClick = useRef(0);
+
+  const clearPress = () => {
+    if (pressTimer.current !== null) {
+      window.clearTimeout(pressTimer.current);
+      pressTimer.current = null;
+    }
+  };
+
+  const startPress = (id: string, x: number, y: number) => {
+    clearPress();
+    pressStart.current = { x, y };
+    pressTimer.current = window.setTimeout(() => {
+      // Swallow the click that follows a long-press so the row doesn't
+      // immediately toggle itself back off.
+      suppressClick.current = Date.now() + 800;
+      setSelectMode(true);
+      setSelection([id]);
+    }, 450);
+  };
+
+  const toggleSelect = (id: string) => {
+    setSelection((cur) =>
+      cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id],
+    );
+  };
+
+  const exitSelect = () => {
+    clearPress();
+    setSelectMode(false);
+    setSelection([]);
+  };
+
+  const applyBulk = async (
+    p: { read?: boolean; folder?: "archive" | "bin" },
+  ) => {
+    if (selection.length === 0) return;
+    try {
+      await Promise.all(
+        selection.map((id) => adminUpdateMail({ data: { password, id, patch: p } })),
+      );
+      setMails(
+        (cur) =>
+          cur?.map((x) =>
+            selection.includes(x.id)
+              ? { ...x, ...p, folder: p.folder ?? x.folder }
+              : x,
+          ) ?? null,
+      );
+    } catch (e) {
+      console.error(e);
+      setError(e instanceof Error ? e.message : "Could not apply the action.");
+    }
+    exitSelect();
+  };
+
   // Tap shines the row green for a split second, then opens it.
   const tapMail = (m: MailRow) => {
     if (flashId) return;
@@ -458,15 +519,44 @@ function MailPage() {
               key={m.id}
               role="button"
               tabIndex={0}
-              onClick={() => tapMail(m)}
+              onClick={() => {
+                if (Date.now() < suppressClick.current) return;
+                if (selectMode) toggleSelect(m.id);
+                else tapMail(m);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") tapMail(m);
               }}
-              className={`cursor-pointer border-b border-border px-4 py-3 transition hover:bg-secondary/50 ${
-                selectedId === m.id ? "bg-secondary/70" : "bg-card"
+              onContextMenu={(e) => e.preventDefault()}
+              onPointerDown={(e) => startPress(m.id, e.clientX, e.clientY)}
+              onPointerUp={clearPress}
+              onPointerLeave={clearPress}
+              onPointerMove={(e) => {
+                if (
+                  Math.abs(e.clientX - pressStart.current.x) > 12 ||
+                  Math.abs(e.clientY - pressStart.current.y) > 12
+                ) {
+                  clearPress();
+                }
+              }}
+              className={`cursor-pointer touch-manipulation border-b border-border px-4 py-3 transition select-none hover:bg-secondary/50 ${
+                selection.includes(m.id) || selectedId === m.id
+                  ? "bg-secondary/70"
+                  : "bg-card"
               } ${flashId === m.id ? "tap-flash" : ""}`}
             >
               <div className="flex items-center gap-2">
+                {selectMode && (
+                  <span
+                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${
+                      selection.includes(m.id)
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border"
+                    }`}
+                  >
+                    {selection.includes(m.id) && <Check className="h-3 w-3" />}
+                  </span>
+                )}
                 <button
                   type="button"
                   aria-label={m.starred ? "Remove star" : "Star"}
@@ -474,6 +564,7 @@ function MailPage() {
                     e.stopPropagation();
                     patch(m.id, { starred: !m.starred });
                   }}
+                  onPointerDown={(e) => e.stopPropagation()}
                   className="shrink-0"
                 >
                   <Star
@@ -702,7 +793,45 @@ function MailPage() {
         </div>
       </div>
 
+      {selectMode && (
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-xl">
+          <button
+            type="button"
+            aria-label="Done selecting"
+            onClick={exitSelect}
+            className="rounded-full border border-border p-2 text-muted-foreground hover:text-foreground"
+          >
+            <X className="h-4 w-4" />
+          </button>
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+            {selection.length} selected
+          </span>
+          <button
+            type="button"
+            onClick={() => void applyBulk({ read: true })}
+            className="inline-flex items-center gap-1.5 rounded-full border-2 border-primary/50 px-3 py-2 text-xs font-semibold text-primary hover:bg-secondary"
+          >
+            <Check className="h-3.5 w-3.5" /> Read
+          </button>
+          <button
+            type="button"
+            onClick={() => void applyBulk({ folder: "archive" })}
+            className="inline-flex items-center gap-1.5 rounded-full border-2 border-border px-3 py-2 text-xs font-semibold text-foreground hover:border-primary"
+          >
+            <Archive className="h-3.5 w-3.5" /> Archive
+          </button>
+          <button
+            type="button"
+            onClick={() => void applyBulk({ folder: "bin" })}
+            className="inline-flex items-center gap-1.5 rounded-full border-2 border-destructive/60 px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
+          >
+            <Trash2 className="h-3.5 w-3.5" /> Bin
+          </button>
+        </div>
+      )}
+
       {!compose &&
+        !selectMode &&
         mounted &&
         createPortal(
           <button
