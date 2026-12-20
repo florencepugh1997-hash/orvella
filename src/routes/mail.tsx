@@ -18,7 +18,6 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 import {
   adminDeleteMail,
   adminListMails,
@@ -411,9 +410,6 @@ function MailPage() {
   return (
     <div className="flex h-screen flex-col bg-background font-sans text-foreground">
       <header className="flex shrink-0 items-center gap-3 border-b border-white/50 bg-white/70 px-4 py-3 backdrop-blur-2xl">
-        <Link to="/" className="shrink-0">
-          <img src="/orvellalogo.png" alt="Orvella Cares" className="h-9 w-auto" />
-        </Link>
         <button
           type="button"
           aria-label="Folders"
