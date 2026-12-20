@@ -281,20 +281,26 @@ function MailPage() {
   };
 
   const applyBulk = async (
-    p: { read?: boolean; folder?: "archive" | "bin" },
+    make: (m: MailRow) => {
+      read?: boolean;
+      folder?: "inbox" | "sent" | "drafts" | "archive" | "bin";
+    },
   ) => {
     if (selection.length === 0) return;
+    const chosen = mails?.filter((x) => selection.includes(x.id)) ?? [];
     try {
       await Promise.all(
-        selection.map((id) => adminUpdateMail({ data: { password, id, patch: p } })),
+        chosen.map((x) =>
+          adminUpdateMail({ data: { password, id: x.id, patch: make(x) } }),
+        ),
       );
       setMails(
         (cur) =>
-          cur?.map((x) =>
-            selection.includes(x.id)
-              ? { ...x, ...p, folder: p.folder ?? x.folder }
-              : x,
-          ) ?? null,
+          cur?.map((x) => {
+            if (!selection.includes(x.id)) return x;
+            const p = make(x);
+            return { ...x, ...p, folder: p.folder ?? x.folder };
+          }) ?? null,
       );
     } catch (e) {
       console.error(e);
@@ -806,27 +812,57 @@ function MailPage() {
           <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
             {selection.length} selected
           </span>
-          <button
-            type="button"
-            onClick={() => void applyBulk({ read: true })}
-            className="inline-flex items-center gap-1.5 rounded-full border-2 border-primary/50 px-3 py-2 text-xs font-semibold text-primary hover:bg-secondary"
-          >
-            <Check className="h-3.5 w-3.5" /> Read
-          </button>
-          <button
-            type="button"
-            onClick={() => void applyBulk({ folder: "archive" })}
-            className="inline-flex items-center gap-1.5 rounded-full border-2 border-border px-3 py-2 text-xs font-semibold text-foreground hover:border-primary"
-          >
-            <Archive className="h-3.5 w-3.5" /> Archive
-          </button>
-          <button
-            type="button"
-            onClick={() => void applyBulk({ folder: "bin" })}
-            className="inline-flex items-center gap-1.5 rounded-full border-2 border-destructive/60 px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
-          >
-            <Trash2 className="h-3.5 w-3.5" /> Bin
-          </button>
+          {view !== "bin" && (
+            <button
+              type="button"
+              onClick={() => void applyBulk(() => ({ read: true }))}
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-primary/50 px-3 py-2 text-xs font-semibold text-primary hover:bg-secondary"
+            >
+              <Check className="h-3.5 w-3.5" /> Read
+            </button>
+          )}
+          {view === "archive" ? (
+            <button
+              type="button"
+              onClick={() =>
+                void applyBulk((m) => ({
+                  folder: m.status === "received" ? "inbox" : "sent",
+                }))
+              }
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-primary/50 px-3 py-2 text-xs font-semibold text-primary hover:bg-secondary"
+            >
+              <RotateCcw className="h-3.5 w-3.5" /> Unarchive
+            </button>
+          ) : view === "bin" ? null : (
+            <button
+              type="button"
+              onClick={() => void applyBulk(() => ({ folder: "archive" }))}
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-border px-3 py-2 text-xs font-semibold text-foreground hover:border-primary"
+            >
+              <Archive className="h-3.5 w-3.5" /> Archive
+            </button>
+          )}
+          {view === "bin" ? (
+            <button
+              type="button"
+              onClick={() =>
+                void applyBulk((m) => ({
+                  folder: m.status === "received" ? "inbox" : "sent",
+                }))
+              }
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-primary/50 px-3 py-2 text-xs font-semibold text-primary hover:bg-secondary"
+            >
+              <RotateCcw className="h-3.5 w-3.5" /> Restore
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void applyBulk(() => ({ folder: "bin" }))}
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-destructive/60 px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> Bin
+            </button>
+          )}
         </div>
       )}
 
