@@ -472,6 +472,19 @@ function MailPage() {
                     <Archive className="h-3.5 w-3.5" /> Archive
                   </button>
                 )}
+                {selectedFolder === "archive" && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      patch(selected.id, {
+                        folder: selected.status === "received" ? "inbox" : "sent",
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground hover:border-primary"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" /> Unarchive
+                  </button>
+                )}
                 {selectedFolder !== "bin" && (
                   <button
                     type="button"

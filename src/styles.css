@@ -172,10 +172,11 @@ body {
   overflow-x: clip;
 }
 
-@media (max-width: 767px) {
-  input,
-  select,
-  textarea {
-    font-size: 16px;
-  }
+/* 16px on every form control: mobile browsers auto-zoom the whole page when
+   a focused input renders smaller than this, which feels like the site
+   jerking in and out while typing. */
+input,
+select,
+textarea {
+  font-size: 16px;
 }
