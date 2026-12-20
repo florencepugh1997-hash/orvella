@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Archive,
   ArrowLeft,
@@ -36,6 +36,52 @@ export const Route = createFileRoute("/mail")({
 type MailRow = Awaited<ReturnType<typeof adminListMails>>[number];
 
 const MAIL_DOMAIN = "orvellacares.org";
+const SESSION_KEY = "orvella-mail-session";
+const TWO_HOURS = 2 * 60 * 60 * 1000;
+
+// Session lives in localStorage so a refresh never asks for the password
+// again. It expires after two hours without interaction, except when the
+// mailbox runs installed as an app on the home screen, where the first
+// login sticks.
+function isStandalone() {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (navigator as { standalone?: boolean }).standalone === true
+  );
+}
+
+function readSession(): string | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { password: string; lastActive: number };
+    if (isStandalone()) return parsed.password;
+    if (Date.now() - parsed.lastActive < TWO_HOURS) return parsed.password;
+    localStorage.removeItem(SESSION_KEY);
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function touchSession(password: string) {
+  try {
+    localStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify({ password, lastActive: Date.now() }),
+    );
+  } catch {
+    // storage unavailable: stay logged in for this page only
+  }
+}
+
+function clearSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 const VIEWS = [
   { id: "all", label: "All mail", icon: Mail },
@@ -112,11 +158,57 @@ function MailPage() {
     try {
       setMails(await adminListMails({ data: { password: pw } }));
       setError("");
+      touchSession(pw);
     } catch (e) {
       console.error(e);
       setError(e instanceof Error ? e.message : String(e) || "Could not open the mailbox.");
     }
   };
+
+  const passwordRef = useRef(password);
+  useEffect(() => {
+    passwordRef.current = password;
+  }, [password]);
+
+  useEffect(() => {
+    const saved = readSession();
+    if (saved) {
+      setPassword(saved);
+      void load(saved);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Track interaction so the two-hour idle rule can expire the session, and
+  // extend it whenever the device is actually in use.
+  const lastInteraction = useRef(Date.now());
+  const lastTouch = useRef(0);
+  useEffect(() => {
+    const mark = () => {
+      const now = Date.now();
+      lastInteraction.current = now;
+      if (passwordRef.current && now - lastTouch.current > 60_000) {
+        lastTouch.current = now;
+        touchSession(passwordRef.current);
+      }
+    };
+    const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+    for (const ev of events) window.addEventListener(ev, mark, { passive: true });
+    return () => {
+      for (const ev of events) window.removeEventListener(ev, mark);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!mails) return;
+    const t = window.setInterval(() => {
+      if (Date.now() - lastInteraction.current > TWO_HOURS) {
+        clearSession();
+        setMails(null);
+        setSelectedId(null);
+      }
+    }, 60_000);
+    return () => window.clearInterval(t);
+  }, [mails]);
 
   const patch = (id: string, p: { read?: boolean; starred?: boolean; folder?: MailRow["folder"]; labels?: string[] }) => {
     setMails((cur) => cur?.map((x) => (x.id === id ? { ...x, ...p, folder: p.folder ?? x.folder } : x)) ?? null);
