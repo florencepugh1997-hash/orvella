@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { timingSafeEqual } from "node:crypto";
 import { ObjectId } from "mongodb";
-import { mailMessages, newsletterSubscribers } from "@/server/db.server";
+import { mailMessages, newsletterSubscribers, type MailMessage } from "@/server/db.server";
 import { brandedEmail, escapeHtml, sendMail } from "@/server/mailer.server";
 
 const mailId = z.string().regex(/^[0-9a-f]{24}$/i, "Invalid mail id");
@@ -41,8 +41,63 @@ export const adminListMails = createServerFn({ method: "POST" })
       html: m.html,
       status: m.status,
       sender: m.sender,
+      read: Boolean(m.read),
+      starred: Boolean(m.starred),
+      folder: m.folder,
+      labels: m.labels ?? [],
       createdAt: m.createdAt.toISOString(),
     }));
+  });
+
+export const adminUpdateMail = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      password: z.string(),
+      id: mailId,
+      patch: z.object({
+        read: z.boolean().optional(),
+        starred: z.boolean().optional(),
+        folder: z.enum(["inbox", "sent", "drafts", "archive", "bin"]).optional(),
+        labels: z.array(z.string()).max(6).optional(),
+      }),
+    }),
+  )
+  .handler(async ({ data }) => {
+    checkAdmin(data.password);
+    const col = await mailMessages();
+    await col.updateOne({ _id: new ObjectId(data.id) }, { $set: data.patch });
+    return { ok: true };
+  });
+
+export const saveDraft = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      password: z.string(),
+      to: z.string().trim().max(500),
+      subject: z.string().trim().max(200),
+      message: z.string().trim().max(5000),
+      fromLocal: z.string().trim().max(60),
+    }),
+  )
+  .handler(async ({ data }) => {
+    checkAdmin(data.password);
+    const col = await mailMessages();
+    const to = data.to
+      .split(/[\s,;]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const doc: Omit<MailMessage, "_id"> = {
+      to,
+      from: senderAddress(data.fromLocal || undefined),
+      subject: data.subject || "(no subject)",
+      text: data.message,
+      read: true,
+      folder: "drafts",
+      status: "draft",
+      createdAt: new Date(),
+    };
+    await col.insertOne(doc as MailMessage);
+    return { ok: true };
   });
 
 export const sendReply = createServerFn({ method: "POST" })

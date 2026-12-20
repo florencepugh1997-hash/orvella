@@ -78,7 +78,11 @@ export type MailMessage = {
   text: string;
   html?: string | undefined;
   sender?: string | undefined;
-  status: "sent" | "logged" | "received";
+  status: "sent" | "logged" | "received" | "draft";
+  read?: boolean | undefined;
+  starred?: boolean | undefined;
+  folder?: "inbox" | "sent" | "drafts" | "archive" | "bin" | undefined;
+  labels?: string[] | undefined;
   createdAt: Date;
 };
 

@@ -1,10 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, Inbox, Menu, PenSquare, Reply, Search, Send, Trash2, X } from "lucide-react";
+import {
+  Archive,
+  ArrowLeft,
+  Inbox,
+  Menu,
+  PenSquare,
+  Reply,
+  RotateCcw,
+  Search,
+  Send,
+  Star,
+  Trash2,
+  X,
+} from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import {
   adminDeleteMail,
   adminListMails,
+  adminUpdateMail,
+  saveDraft,
   sendNewsletterEmail,
 } from "@/lib/mail.functions";
 
@@ -19,6 +34,28 @@ type MailRow = Awaited<ReturnType<typeof adminListMails>>[number];
 
 const MAIL_DOMAIN = "orvellacares.org";
 
+const VIEWS = [
+  { id: "all", label: "All mail" },
+  { id: "unread", label: "Unread" },
+  { id: "starred", label: "Starred" },
+  { id: "inbox", label: "Inbox" },
+  { id: "sent", label: "Sent" },
+  { id: "drafts", label: "Drafts" },
+  { id: "archive", label: "Archive" },
+  { id: "bin", label: "Bin" },
+] as const;
+
+type View = (typeof VIEWS)[number]["id"];
+
+const LABELS = [
+  { id: "red", cls: "bg-red-500" },
+  { id: "amber", cls: "bg-amber-500" },
+  { id: "emerald", cls: "bg-emerald-500" },
+  { id: "sky", cls: "bg-sky-500" },
+  { id: "violet", cls: "bg-violet-500" },
+  { id: "rose", cls: "bg-rose-500" },
+];
+
 type Compose = {
   open: boolean;
   to: string;
@@ -26,7 +63,24 @@ type Compose = {
   message: string;
   fromLocal: string;
   target: "subscribers" | "custom";
+  draftId?: string;
 };
+
+function defaultFolder(m: MailRow) {
+  if (m.folder) return m.folder;
+  if (m.status === "received") return "inbox";
+  if (m.status === "draft") return "drafts";
+  return "sent";
+}
+
+function inView(m: MailRow, v: View) {
+  const folder = defaultFolder(m);
+  if (v === "all") return folder !== "bin";
+  if (v === "unread") return m.status === "received" && !m.read;
+  if (v === "starred") return m.starred;
+  if (v === "bin") return folder === "bin";
+  return folder === v;
+}
 
 function snippet(m: MailRow) {
   const flat = m.text.replace(/\s+/g, " ").trim();
@@ -35,6 +89,7 @@ function snippet(m: MailRow) {
 
 function addressLine(m: MailRow) {
   if (m.status === "received") return m.from ?? m.to.join(", ");
+  if (m.status === "draft") return m.to.length ? `To: ${m.to.join(", ")}` : "Draft";
   return `To: ${m.to.join(", ")}${m.sender ? ` · as ${m.sender}` : ""}`;
 }
 
@@ -42,13 +97,13 @@ function MailPage() {
   const [password, setPassword] = useState("");
   const [mails, setMails] = useState<MailRow[] | null>(null);
   const [error, setError] = useState("");
-  const [folder, setFolder] = useState<"inbox" | "outbox">("inbox");
+  const [view, setView] = useState<View>("inbox");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
-  const [compose, setCompose] = useState<Compose | null>(null);
   const [sending, setSending] = useState(false);
+  const [compose, setCompose] = useState<Compose | null>(null);
 
   const load = async (pw: string) => {
     try {
@@ -60,8 +115,41 @@ function MailPage() {
     }
   };
 
+  const patch = (id: string, p: { read?: boolean; starred?: boolean; folder?: MailRow["folder"]; labels?: string[] }) => {
+    setMails((cur) => cur?.map((x) => (x.id === id ? { ...x, ...p, folder: p.folder ?? x.folder } : x)) ?? null);
+    void adminUpdateMail({ data: { password, id, patch: p } }).catch((e) => {
+      console.error(e);
+      setError(e instanceof Error ? e.message : "Could not save the change.");
+    });
+  };
+
+  const toggleLabel = (m: MailRow, label: string) => {
+    const has = m.labels.includes(label);
+    const labels = has
+      ? m.labels.filter((l) => l !== label)
+      : [...m.labels, label].slice(0, 3);
+    patch(m.id, { labels });
+  };
+
+  const openMail = (m: MailRow) => {
+    if (m.status === "draft") {
+      setCompose({
+        open: true,
+        to: m.to.join(", "),
+        subject: m.subject,
+        message: m.text,
+        fromLocal: m.from?.split("@")[0] ?? "",
+        target: "custom",
+        draftId: m.id,
+      });
+      return;
+    }
+    setSelectedId(m.id);
+    if (!m.read) patch(m.id, { read: true });
+  };
+
   const remove = async (id: string) => {
-    if (!window.confirm("Delete this message? This cannot be undone.")) return;
+    if (!window.confirm("Delete this message forever?")) return;
     try {
       await adminDeleteMail({ data: { password, id } });
       setSelectedId((cur) => (cur === id ? null : cur));
@@ -94,6 +182,7 @@ function MailPage() {
           fromLocal: compose.fromLocal.trim() || undefined,
         },
       });
+      if (compose.draftId) await adminDeleteMail({ data: { password, id: compose.draftId } });
       setNotice(`Sent to ${r.sent} recipient${r.sent === 1 ? "" : "s"}.`);
       setCompose(null);
       await load(password);
@@ -101,6 +190,27 @@ function MailPage() {
       setError(e instanceof Error ? e.message : "Sending failed.");
     } finally {
       setSending(false);
+    }
+  };
+
+  const keepDraft = async () => {
+    if (!compose) return;
+    try {
+      await saveDraft({
+        data: {
+          password,
+          to: compose.to,
+          subject: compose.subject,
+          message: compose.message,
+          fromLocal: compose.fromLocal,
+        },
+      });
+      setNotice("Draft saved.");
+      setCompose(null);
+      setView("drafts");
+      await load(password);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save the draft.");
     }
   };
 
@@ -138,32 +248,34 @@ function MailPage() {
     );
   }
 
-  const inbox = mails.filter((m) => m.status === "received");
-  const outbox = mails.filter((m) => m.status !== "received");
   const q = query.trim().toLowerCase();
   const matches = (m: MailRow) =>
     !q ||
     [m.subject, m.to.join(" "), m.from ?? "", m.sender ?? "", m.text].some((s) =>
       s.toLowerCase().includes(q),
     );
-  const folderMails = (folder === "inbox" ? inbox : outbox).filter(matches);
+  const counts = VIEWS.map((v) => ({
+    ...v,
+    count: mails.filter((m) => inView(m, v.id)).length,
+  }));
+  const visible = mails.filter((m) => inView(m, view) && matches(m));
   const selected = mails.find((m) => m.id === selectedId) ?? null;
+  const selectedFolder = selected ? defaultFolder(selected) : null;
 
-  const openReply = (m: MailRow) => {
-    setCompose({
-      open: true,
-      to: m.from ?? "",
-      subject: `Re: ${m.subject}`,
-      message: "",
-      fromLocal: "",
-      target: "custom",
-    });
-  };
-
-  const folders = [
-    { id: "inbox" as const, label: "Inbox", count: inbox.length },
-    { id: "outbox" as const, label: "Sent", count: outbox.length },
-  ];
+  const folderButtons = (onPick: () => void) =>
+    counts.map((f) => (
+      <button
+        key={f.id}
+        type="button"
+        onClick={onPick}
+        className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+          view === f.id ? "bg-secondary text-primary" : "text-muted-foreground hover:bg-secondary/60"
+        }`}
+      >
+        <span>{f.label}</span>
+        <span className="text-xs font-bold">{f.count}</span>
+      </button>
+    ));
 
   return (
     <div className="flex h-screen flex-col bg-background font-sans text-foreground">
@@ -181,26 +293,8 @@ function MailPage() {
             <Menu className="h-5 w-5" />
           </button>
           {menuOpen && (
-            <div className="absolute left-0 top-full z-30 mt-2 w-44 rounded-xl bg-card p-2 shadow-lg ring-1 ring-border">
-              {folders.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => {
-                    setFolder(f.id);
-                    setSelectedId(null);
-                    setMenuOpen(false);
-                  }}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${
-                    folder === f.id
-                      ? "bg-secondary text-primary"
-                      : "text-muted-foreground hover:bg-secondary/60"
-                  }`}
-                >
-                  <span>{f.label}</span>
-                  <span className="text-xs">{f.count}</span>
-                </button>
-              ))}
+            <div className="absolute left-0 top-full z-30 mt-2 w-48 rounded-xl bg-card p-2 shadow-lg ring-1 ring-border">
+              {folderButtons(() => setMenuOpen(false))}
             </div>
           )}
         </div>
@@ -232,27 +326,8 @@ function MailPage() {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-52 shrink-0 flex-col border-r border-border bg-card px-3 py-4 sm:flex">
-          {folders.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => {
-                setFolder(f.id);
-                setSelectedId(null);
-              }}
-              className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
-                folder === f.id
-                  ? "bg-secondary text-primary"
-                  : "text-muted-foreground hover:bg-secondary/60"
-              }`}
-            >
-              <span className="inline-flex items-center gap-2">
-                <Inbox className="h-4 w-4" /> {f.label}
-              </span>
-              <span className="text-xs font-bold">{f.count}</span>
-            </button>
-          ))}
+        <aside className="hidden w-56 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-3 py-4 sm:flex">
+          {folderButtons(() => undefined)}
           <p className="mt-auto px-3 text-xs leading-relaxed text-muted-foreground">
             "logged" means stored but not delivered yet: add RESEND_API_KEY to start sending for
             real.
@@ -269,29 +344,74 @@ function MailPage() {
               {notice}
             </p>
           )}
-          {folderMails.length === 0 && (
+          {visible.length === 0 && (
             <p className="p-6 text-sm text-muted-foreground">
-              {q ? "No messages match your search." : "This folder is empty."}
+              {q ? "No messages match your search." : "Nothing in this folder yet."}
             </p>
           )}
-          {folderMails.map((m) => (
-            <button
+          {visible.map((m) => (
+            <div
               key={m.id}
-              type="button"
-              onClick={() => setSelectedId(m.id)}
-              className={`border-b border-border px-4 py-3 text-left transition hover:bg-secondary/50 ${
+              role="button"
+              tabIndex={0}
+              onClick={() => openMail(m)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") openMail(m);
+              }}
+              className={`cursor-pointer border-b border-border px-4 py-3 transition hover:bg-secondary/50 ${
                 selectedId === m.id ? "bg-secondary/70" : "bg-card"
               }`}
             >
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="truncate text-sm font-semibold">{addressLine(m)}</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label={m.starred ? "Remove star" : "Star"}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    patch(m.id, { starred: !m.starred });
+                  }}
+                  className="shrink-0"
+                >
+                  <Star
+                    className={`h-4 w-4 ${m.starred ? "fill-gold text-gold" : "text-muted-foreground/50"}`}
+                  />
+                </button>
+                {m.status === "received" && !m.read && (
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-primary" aria-label="Unread" />
+                )}
+                <span
+                  className={`min-w-0 flex-1 truncate text-sm ${
+                    m.read ? "text-foreground" : "font-bold text-foreground"
+                  }`}
+                >
+                  {addressLine(m)}
+                </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
                   {new Date(m.createdAt).toLocaleDateString()}
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-sm text-foreground">{m.subject}</p>
+              <div className="mt-0.5 flex items-center gap-1.5">
+                <p className={`min-w-0 flex-1 truncate text-sm ${m.read ? "text-foreground" : "font-bold"}`}>
+                  {m.subject}
+                </p>
+                {m.status === "draft" && (
+                  <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+                    draft
+                  </span>
+                )}
+                {m.labels.map((l) => {
+                  const label = LABELS.find((x) => x.id === l);
+                  return (
+                    <span
+                      key={l}
+                      className={`h-2.5 w-2.5 shrink-0 rounded-full ${label?.cls ?? "bg-muted"}`}
+                      title={l}
+                    />
+                  );
+                })}
+              </div>
               <p className="mt-0.5 truncate text-xs text-muted-foreground">{snippet(m)}</p>
-            </button>
+            </div>
           ))}
         </section>
 
@@ -315,19 +435,100 @@ function MailPage() {
                 </h2>
                 <button
                   type="button"
-                  onClick={() => openReply(selected)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground transition hover:border-primary"
+                  aria-label="Star"
+                  onClick={() => patch(selected.id, { starred: !selected.starred })}
                 >
-                  <Reply className="h-3.5 w-3.5" /> Reply
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void remove(selected.id)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-xs font-semibold text-destructive transition hover:border-destructive"
-                >
-                  <Trash2 className="h-3.5 w-3.5" /> Delete
+                  <Star
+                    className={`h-5 w-5 ${selected.starred ? "fill-gold text-gold" : "text-muted-foreground/60"}`}
+                  />
                 </button>
               </div>
+
+              <div className="flex flex-wrap items-center gap-2 border-b border-border bg-card px-5 py-2.5">
+                {selected.status === "received" && selected.read && (
+                  <button
+                    type="button"
+                    onClick={() => patch(selected.id, { read: false })}
+                    className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground hover:border-primary"
+                  >
+                    Mark unread
+                  </button>
+                )}
+                {selectedFolder !== "archive" && (
+                  <button
+                    type="button"
+                    onClick={() => patch(selected.id, { folder: "archive" })}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground hover:border-primary"
+                  >
+                    <Archive className="h-3.5 w-3.5" /> Archive
+                  </button>
+                )}
+                {selectedFolder !== "bin" && (
+                  <button
+                    type="button"
+                    onClick={() => patch(selected.id, { folder: "bin" })}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground hover:border-destructive hover:text-destructive"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Bin
+                  </button>
+                )}
+                {selectedFolder === "bin" && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        patch(selected.id, {
+                          folder: selected.status === "received" ? "inbox" : "sent",
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground hover:border-primary"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" /> Restore
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void remove(selected.id)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-destructive hover:border-destructive"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Delete forever
+                    </button>
+                  </>
+                )}
+                <span className="mx-1 hidden h-4 w-px bg-border sm:block" />
+                {LABELS.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    aria-label={`Label ${l.id}`}
+                    onClick={() => toggleLabel(selected, l.id)}
+                    className={`h-4 w-4 rounded-full transition ${l.cls} ${
+                      selected.labels.includes(l.id)
+                        ? "ring-2 ring-foreground/60 ring-offset-1"
+                        : "opacity-40 hover:opacity-80"
+                    }`}
+                  />
+                ))}
+                {selected.status === "received" && selected.from && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCompose({
+                        open: true,
+                        to: selected.from ?? "",
+                        subject: `Re: ${selected.subject}`,
+                        message: "",
+                        fromLocal: "",
+                        target: "custom",
+                      });
+                      setSelectedId(null);
+                    }}
+                    className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-1.5 text-xs font-semibold text-foreground hover:border-primary"
+                  >
+                    <Reply className="h-3.5 w-3.5" /> Reply
+                  </button>
+                )}
+              </div>
+
               <div className="flex-1 overflow-y-auto p-6">
                 <p className="text-sm text-muted-foreground">
                   {addressLine(selected)} · {new Date(selected.createdAt).toLocaleString()} ·{" "}
@@ -365,7 +566,9 @@ function MailPage() {
         <div className="fixed inset-0 z-40 grid place-items-center bg-black/40 p-4">
           <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-6 shadow-xl ring-1 ring-border">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold">Compose</h2>
+              <h2 className="font-display text-lg font-bold">
+                {compose.draftId ? "Edit draft" : "Compose"}
+              </h2>
               <button
                 type="button"
                 onClick={() => setCompose(null)}
@@ -446,7 +649,7 @@ function MailPage() {
 
             {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
 
-            <div className="mt-5 flex gap-3">
+            <div className="mt-5 flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={() => void send()}
@@ -457,8 +660,15 @@ function MailPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setCompose(null)}
+                onClick={() => void keepDraft()}
                 className="rounded-full border border-border px-6 py-3 font-semibold text-foreground transition hover:border-foreground"
+              >
+                Save draft
+              </button>
+              <button
+                type="button"
+                onClick={() => setCompose(null)}
+                className="rounded-full border border-border px-6 py-3 font-semibold text-muted-foreground transition hover:border-foreground"
               >
                 Discard
               </button>
