@@ -3,7 +3,10 @@ import { useState } from "react";
 import {
   Archive,
   ArrowLeft,
+  FileText,
   Inbox,
+  Mail,
+  MailOpen,
   Menu,
   PenSquare,
   Reply,
@@ -35,14 +38,14 @@ type MailRow = Awaited<ReturnType<typeof adminListMails>>[number];
 const MAIL_DOMAIN = "orvellacares.org";
 
 const VIEWS = [
-  { id: "all", label: "All mail" },
-  { id: "unread", label: "Unread" },
-  { id: "starred", label: "Starred" },
-  { id: "inbox", label: "Inbox" },
-  { id: "sent", label: "Sent" },
-  { id: "drafts", label: "Drafts" },
-  { id: "archive", label: "Archive" },
-  { id: "bin", label: "Bin" },
+  { id: "all", label: "All mail", icon: Mail },
+  { id: "unread", label: "Unread", icon: MailOpen },
+  { id: "starred", label: "Starred", icon: Star },
+  { id: "inbox", label: "Inbox", icon: Inbox },
+  { id: "sent", label: "Sent", icon: Send },
+  { id: "drafts", label: "Drafts", icon: FileText },
+  { id: "archive", label: "Archive", icon: Archive },
+  { id: "bin", label: "Bin", icon: Trash2 },
 ] as const;
 
 type View = (typeof VIEWS)[number]["id"];
@@ -262,17 +265,23 @@ function MailPage() {
   const selected = mails.find((m) => m.id === selectedId) ?? null;
   const selectedFolder = selected ? defaultFolder(selected) : null;
 
-  const folderButtons = (onPick: () => void) =>
+  const folderButtons = (onClose?: () => void) =>
     counts.map((f) => (
       <button
         key={f.id}
         type="button"
-        onClick={onPick}
+        onClick={() => {
+          setView(f.id);
+          setSelectedId(null);
+          onClose?.();
+        }}
         className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
           view === f.id ? "bg-secondary text-primary" : "text-muted-foreground hover:bg-secondary/60"
         }`}
       >
-        <span>{f.label}</span>
+        <span className="inline-flex items-center gap-2">
+          <f.icon className="h-4 w-4" /> {f.label}
+        </span>
         <span className="text-xs font-bold">{f.count}</span>
       </button>
     ));
@@ -327,7 +336,7 @@ function MailPage() {
 
       <div className="flex min-h-0 flex-1">
         <aside className="hidden w-56 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-3 py-4 sm:flex">
-          {folderButtons(() => undefined)}
+          {folderButtons()}
           <p className="mt-auto px-3 text-xs leading-relaxed text-muted-foreground">
             "logged" means stored but not delivered yet: add RESEND_API_KEY to start sending for
             real.
