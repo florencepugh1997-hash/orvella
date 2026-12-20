@@ -1,13 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Eye, EyeOff, Inbox, Reply, Search, Send, Trash2 } from "lucide-react";
-import { PageHeader } from "@/components/PageHeader";
-import { CONTACT_INBOX } from "@/lib/contact.functions";
+import { ArrowLeft, Inbox, PenSquare, Reply, Search, Send, Trash2, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import {
   adminDeleteMail,
   adminListMails,
   sendNewsletterEmail,
-  sendReply,
 } from "@/lib/mail.functions";
 
 export const Route = createFileRoute("/mail")({
@@ -20,98 +18,36 @@ export const Route = createFileRoute("/mail")({
 type MailRow = Awaited<ReturnType<typeof adminListMails>>[number];
 
 const MAIL_DOMAIN = "orvellacares.org";
-const inputCls = "mt-2 w-full rounded-lg border border-input bg-background px-4 py-3";
 
-function statusClass(status: MailRow["status"]) {
-  if (status === "logged") return "bg-secondary text-muted-foreground";
-  return "bg-primary/15 text-primary-deep";
+type Compose = {
+  open: boolean;
+  to: string;
+  subject: string;
+  message: string;
+  fromLocal: string;
+  target: "subscribers" | "custom";
+};
+
+function snippet(m: MailRow) {
+  const flat = m.text.replace(/\s+/g, " ").trim();
+  return flat.length > 110 ? `${flat.slice(0, 110)}…` : flat;
 }
 
-function MailCard({
-  m,
-  onReply,
-  onDelete,
-}: {
-  m: MailRow;
-  onReply: (m: MailRow) => void;
-  onDelete: (id: string) => void;
-}) {
-  const [showHtml, setShowHtml] = useState(false);
-  return (
-    <article className="rounded-2xl bg-card p-6 shadow-sm ring-1 ring-border">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate font-semibold text-foreground">{m.subject}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {m.status === "received"
-              ? `From: ${m.from ?? m.to.join(", ")}`
-              : `To: ${m.to.join(", ")}${m.sender ? ` · sent as ${m.sender}` : ""}`}
-            {" · "}
-            {new Date(m.createdAt).toLocaleString()}
-          </p>
-        </div>
-        <span
-          className={`shrink-0 rounded-full px-3 py-0.5 text-xs font-bold ${statusClass(m.status)}`}
-        >
-          {m.status}
-        </span>
-      </div>
-      <pre className="mt-4 whitespace-pre-wrap font-sans text-sm text-muted-foreground">
-        {m.text}
-      </pre>
-      {m.html && (
-        <button
-          type="button"
-          onClick={() => setShowHtml((v) => !v)}
-          className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-deep"
-        >
-          {showHtml ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-          {showHtml ? "Hide design preview" : "View design preview"}
-        </button>
-      )}
-      {showHtml && m.html && (
-        <iframe
-          title={m.subject}
-          srcDoc={m.html}
-          className="mt-3 h-80 w-full rounded-lg border border-border bg-white"
-        />
-      )}
-      <div className="mt-4 flex gap-4 border-t border-border pt-3 text-xs font-semibold">
-        {m.status === "received" && m.from && (
-          <button
-            type="button"
-            onClick={() => onReply(m)}
-            className="inline-flex items-center gap-1 text-primary hover:text-primary-deep"
-          >
-            <Reply className="h-3.5 w-3.5" /> Reply
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => onDelete(m.id)}
-          className="inline-flex items-center gap-1 text-destructive hover:opacity-70"
-        >
-          <Trash2 className="h-3.5 w-3.5" /> Delete
-        </button>
-      </div>
-    </article>
-  );
+function addressLine(m: MailRow) {
+  if (m.status === "received") return m.from ?? m.to.join(", ");
+  return `To: ${m.to.join(", ")}${m.sender ? ` · as ${m.sender}` : ""}`;
 }
 
 function MailPage() {
   const [password, setPassword] = useState("");
   const [mails, setMails] = useState<MailRow[] | null>(null);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<"all" | "inbox" | "outbox">("all");
+  const [folder, setFolder] = useState<"inbox" | "outbox">("inbox");
   const [query, setQuery] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [target, setTarget] = useState<"subscribers" | "custom">("subscribers");
-  const [emails, setEmails] = useState("");
-  const [fromLocal, setFromLocal] = useState("");
-  const [replyTo, setReplyTo] = useState<MailRow | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const [compose, setCompose] = useState<Compose | null>(null);
   const [sending, setSending] = useState(false);
-  const [sentCount, setSentCount] = useState<number | null>(null);
 
   const load = async (pw: string) => {
     try {
@@ -122,62 +58,47 @@ function MailPage() {
     }
   };
 
+  const remove = async (id: string) => {
+    if (!window.confirm("Delete this message? This cannot be undone.")) return;
+    try {
+      await adminDeleteMail({ data: { password, id } });
+      setSelectedId((cur) => (cur === id ? null : cur));
+      await load(password);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Delete failed.");
+    }
+  };
+
   const send = async () => {
-    if (sending) return;
-    if (!replyTo && (!subject.trim() || !message.trim())) return;
-    if (replyTo && !message.trim()) return;
+    if (!compose || sending) return;
+    if (!compose.subject.trim() || !compose.message.trim()) return;
+    if (compose.target === "custom" && !compose.to.trim()) return;
     setSending(true);
     setError("");
     try {
-      if (replyTo) {
-        await sendReply({
-          data: {
-            password,
-            to: replyTo.from ?? CONTACT_INBOX,
-            subject: subject.trim() || "Re: your message",
-            message: message.trim(),
-            fromLocal: fromLocal.trim() || undefined,
-          },
-        });
-        setSentCount(1);
-      } else {
-        const r = await sendNewsletterEmail({
-          data: {
-            password,
-            subject: subject.trim(),
-            message: message.trim(),
-            target,
-            emails:
-              target === "custom"
-                ? emails
-                    .split(/[\s,;]+/)
-                    .map((s) => s.trim())
-                    .filter(Boolean)
-                : undefined,
-            fromLocal: fromLocal.trim() || undefined,
-          },
-        });
-        setSentCount(r.sent);
-      }
-      setSubject("");
-      setMessage("");
-      setEmails("");
-      setReplyTo(null);
+      const r = await sendNewsletterEmail({
+        data: {
+          password,
+          subject: compose.subject.trim(),
+          message: compose.message.trim(),
+          target: compose.target,
+          emails:
+            compose.target === "custom"
+              ? compose.to
+                  .split(/[\s,;]+/)
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+              : undefined,
+          fromLocal: compose.fromLocal.trim() || undefined,
+        },
+      });
+      setNotice(`Sent to ${r.sent} recipient${r.sent === 1 ? "" : "s"}.`);
+      setCompose(null);
       await load(password);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Sending failed.");
     } finally {
       setSending(false);
-    }
-  };
-
-  const remove = async (id: string) => {
-    if (!window.confirm("Delete this message? This cannot be undone.")) return;
-    try {
-      await adminDeleteMail({ data: { password, id } });
-      await load(password);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Delete failed.");
     }
   };
 
@@ -194,14 +115,14 @@ function MailPage() {
           <Inbox className="h-8 w-8 text-primary" />
           <h1 className="mt-3 font-display text-2xl font-bold text-foreground">Mailbox</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Enter the admin password to open the inbox and the composer.
+            Enter the admin password to open your inbox.
           </p>
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Admin password"
-            className={inputCls}
+            className="mt-4 w-full rounded-lg border border-input bg-background px-4 py-3"
           />
           {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
           <button
@@ -217,233 +138,299 @@ function MailPage() {
 
   const inbox = mails.filter((m) => m.status === "received");
   const outbox = mails.filter((m) => m.status !== "received");
-  const delivered = outbox.filter((m) => m.status === "sent").length;
-  const stored = outbox.filter((m) => m.status === "logged").length;
   const q = query.trim().toLowerCase();
   const matches = (m: MailRow) =>
     !q ||
     [m.subject, m.to.join(" "), m.from ?? "", m.sender ?? "", m.text].some((s) =>
       s.toLowerCase().includes(q),
     );
-  const visible =
-    tab === "inbox" ? inbox.filter(matches) : tab === "outbox" ? outbox.filter(matches) : mails.filter(matches);
+  const folderMails = (folder === "inbox" ? inbox : outbox).filter(matches);
+  const selected = mails.find((m) => m.id === selectedId) ?? null;
 
-  const tabs: { id: "all" | "inbox" | "outbox"; label: string; count: number }[] = [
-    { id: "all", label: "All", count: mails.length },
-    { id: "inbox", label: "Inbox", count: inbox.length },
-    { id: "outbox", label: "Outbox", count: outbox.length },
+  const openReply = (m: MailRow) => {
+    setCompose({
+      open: true,
+      to: m.from ?? "",
+      subject: `Re: ${m.subject}`,
+      message: "",
+      fromLocal: "",
+      target: "custom",
+    });
+  };
+
+  const folders = [
+    { id: "inbox" as const, label: "Inbox", count: inbox.length },
+    { id: "outbox" as const, label: "Sent", count: outbox.length },
   ];
 
   return (
-    <div className="min-h-screen bg-background font-sans">
-      <PageHeader />
-      <main className="mx-auto max-w-4xl px-6 py-16">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Mailbox</p>
-        <h1 className="mt-3 font-display text-3xl font-bold text-foreground">
-          Everything at @{MAIL_DOMAIN}
-        </h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">
-          The inbox holds contact-form messages. The outbox holds donor thank-yous and campaign
-          mail. Messages marked "logged" were stored instead of delivered because RESEND_API_KEY is
-          not set yet.
-        </p>
-
-        <div className="mt-10 grid grid-cols-3 gap-6">
-          <div className="border-t-2 border-primary pt-4">
-            <div className="font-display text-2xl font-bold text-foreground md:text-3xl">
-              {inbox.length}
-            </div>
-            <div className="mt-1 text-sm text-muted-foreground">received</div>
-          </div>
-          <div className="border-t-2 border-primary pt-4">
-            <div className="font-display text-2xl font-bold text-foreground md:text-3xl">
-              {delivered}
-            </div>
-            <div className="mt-1 text-sm text-muted-foreground">delivered</div>
-          </div>
-          <div className="border-t-2 border-primary pt-4">
-            <div className="font-display text-2xl font-bold text-foreground md:text-3xl">
-              {stored}
-            </div>
-            <div className="mt-1 text-sm text-muted-foreground">stored (logged)</div>
-          </div>
+    <div className="flex h-screen flex-col bg-background font-sans text-foreground">
+      <header className="flex shrink-0 items-center gap-3 border-b border-border bg-card px-4 py-3">
+        <Link to="/" className="shrink-0">
+          <img src="/orvellalogo.png" alt="Orvella Cares" className="h-9 w-auto" />
+        </Link>
+        <div className="relative mx-auto w-full max-w-md">
+          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search mail"
+            className="w-full rounded-full border border-input bg-background py-2.5 pl-11 pr-4 text-sm outline-none focus:border-primary"
+          />
         </div>
+        <button
+          type="button"
+          onClick={() =>
+            setCompose({
+              open: true,
+              to: "",
+              subject: "",
+              message: "",
+              fromLocal: "",
+              target: "subscribers",
+            })
+          }
+          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-deep"
+        >
+          <PenSquare className="h-4 w-4" /> Compose
+        </button>
+      </header>
 
-        <section className="mt-12 rounded-2xl bg-card p-8 shadow-sm ring-1 ring-border">
-          <h2 className="font-display text-xl font-bold text-foreground">
-            {replyTo ? `Reply to ${replyTo.from}` : "Write an email"}
-          </h2>
-          {replyTo ? (
-            <p className="mt-2 text-sm text-muted-foreground">
-              To: {replyTo.from} · Re: {replyTo.subject}
-            </p>
-          ) : (
-            <p className="mt-2 text-sm text-muted-foreground">
-              Send to everyone on the newsletter list, to specific addresses, or reply to an inbox
-              message.
+      <div className="flex min-h-0 flex-1">
+        <aside className="hidden w-52 shrink-0 flex-col border-r border-border bg-card px-3 py-4 sm:flex">
+          {folders.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => {
+                setFolder(f.id);
+                setSelectedId(null);
+              }}
+              className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                folder === f.id
+                  ? "bg-secondary text-primary"
+                  : "text-muted-foreground hover:bg-secondary/60"
+              }`}
+            >
+              <span className="inline-flex items-center gap-2">
+                <Inbox className="h-4 w-4" /> {f.label}
+              </span>
+              <span className="text-xs font-bold">{f.count}</span>
+            </button>
+          ))}
+          <p className="mt-auto px-3 text-xs leading-relaxed text-muted-foreground">
+            "logged" means stored but not delivered yet: add RESEND_API_KEY to start sending for
+            real.
+          </p>
+        </aside>
+
+        <section
+          className={`w-full shrink-0 flex-col overflow-y-auto border-r border-border sm:w-96 ${
+            selected ? "hidden sm:flex" : "flex"
+          }`}
+        >
+          {notice && (
+            <p className="border-b border-border bg-secondary px-4 py-2 text-xs font-semibold text-primary">
+              {notice}
             </p>
           )}
+          {folderMails.length === 0 && (
+            <p className="p-6 text-sm text-muted-foreground">
+              {q ? "No messages match your search." : "This folder is empty."}
+            </p>
+          )}
+          {folderMails.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setSelectedId(m.id)}
+              className={`border-b border-border px-4 py-3 text-left transition hover:bg-secondary/50 ${
+                selectedId === m.id ? "bg-secondary/70" : "bg-card"
+              }`}
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="truncate text-sm font-semibold">{addressLine(m)}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {new Date(m.createdAt).toLocaleDateString()}
+                </span>
+              </div>
+              <p className="mt-0.5 truncate text-sm text-foreground">{m.subject}</p>
+              <p className="mt-0.5 truncate text-xs text-muted-foreground">{snippet(m)}</p>
+            </button>
+          ))}
+        </section>
 
-          <label className="mt-4 block text-sm font-semibold">
-            From
-            <div className="mt-2 flex items-stretch">
-              <input
-                value={fromLocal}
-                onChange={(e) => setFromLocal(e.target.value)}
-                placeholder="any name, e.g. justin or donate"
-                className="w-full rounded-l-lg border border-input bg-background px-4 py-3 focus:outline-none"
-              />
-              <span className="grid place-items-center rounded-r-lg border border-l-0 border-input bg-secondary px-4 text-sm font-semibold text-muted-foreground">
-                @{MAIL_DOMAIN}
-              </span>
+        <section
+          className={`min-w-0 flex-1 flex-col overflow-y-auto ${
+            selected ? "flex" : "hidden sm:flex"
+          }`}
+        >
+          {selected ? (
+            <div className="flex h-full flex-col">
+              <div className="flex items-center gap-3 border-b border-border bg-card px-5 py-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(null)}
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-primary sm:hidden"
+                >
+                  <ArrowLeft className="h-4 w-4" /> Back
+                </button>
+                <h2 className="min-w-0 flex-1 truncate font-display text-lg font-bold">
+                  {selected.subject}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => openReply(selected)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground transition hover:border-primary"
+                >
+                  <Reply className="h-3.5 w-3.5" /> Reply
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void remove(selected.id)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-xs font-semibold text-destructive transition hover:border-destructive"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Delete
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto p-6">
+                <p className="text-sm text-muted-foreground">
+                  {addressLine(selected)} · {new Date(selected.createdAt).toLocaleString()} ·{" "}
+                  <span className="font-semibold text-primary">{selected.status}</span>
+                </p>
+                <pre className="mt-5 whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground">
+                  {selected.text}
+                </pre>
+                {selected.html && (
+                  <details className="mt-5">
+                    <summary className="cursor-pointer text-xs font-semibold text-primary">
+                      View design preview
+                    </summary>
+                    <iframe
+                      title={selected.subject}
+                      srcDoc={selected.html}
+                      className="mt-3 h-96 w-full rounded-lg border border-border bg-white"
+                    />
+                  </details>
+                )}
+              </div>
             </div>
-            <span className="mt-1 block text-xs font-normal text-muted-foreground">
-              Leave empty to use the default sender from your settings.
-            </span>
-          </label>
+          ) : (
+            <div className="grid flex-1 place-items-center p-10 text-center text-muted-foreground">
+              <div>
+                <Inbox className="mx-auto h-10 w-10 text-primary/40" />
+                <p className="mt-3 text-sm">Select a message to read it here.</p>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
 
-          {!replyTo && (
+      {compose && (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-black/40 p-4">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-6 shadow-xl ring-1 ring-border">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold">Compose</h2>
+              <button
+                type="button"
+                onClick={() => setCompose(null)}
+                aria-label="Close compose"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <button
                 type="button"
-                onClick={() => setTarget("subscribers")}
-                className={`rounded-lg border-2 px-4 py-3 text-sm font-semibold transition ${
-                  target === "subscribers"
+                onClick={() => setCompose({ ...compose, target: "subscribers" })}
+                className={`rounded-lg border-2 px-4 py-2.5 text-sm font-semibold transition ${
+                  compose.target === "subscribers"
                     ? "border-primary bg-secondary"
                     : "border-border hover:border-primary"
                 }`}
               >
-                All newsletter subscribers
+                All subscribers
               </button>
               <button
                 type="button"
-                onClick={() => setTarget("custom")}
-                className={`rounded-lg border-2 px-4 py-3 text-sm font-semibold transition ${
-                  target === "custom" ? "border-primary bg-secondary" : "border-border hover:border-primary"
+                onClick={() => setCompose({ ...compose, target: "custom" })}
+                className={`rounded-lg border-2 px-4 py-2.5 text-sm font-semibold transition ${
+                  compose.target === "custom" ? "border-primary bg-secondary" : "border-border hover:border-primary"
                 }`}
               >
-                Specific email addresses
+                Specific address
               </button>
             </div>
-          )}
-          {target === "custom" && !replyTo && (
+
+            {compose.target === "custom" && (
+              <label className="mt-4 block text-sm font-semibold">
+                To
+                <input
+                  value={compose.to}
+                  onChange={(e) => setCompose({ ...compose, to: e.target.value })}
+                  placeholder="friend@example.com, another@example.com"
+                  className="mt-2 w-full rounded-lg border border-input bg-background px-4 py-3"
+                />
+              </label>
+            )}
+
             <label className="mt-4 block text-sm font-semibold">
-              Recipients (comma or line separated)
-              <textarea
-                value={emails}
-                onChange={(e) => setEmails(e.target.value)}
-                rows={3}
-                placeholder={"friend@example.com\nanother@example.com"}
-                className={inputCls}
+              From
+              <div className="mt-2 flex items-stretch">
+                <input
+                  value={compose.fromLocal}
+                  onChange={(e) => setCompose({ ...compose, fromLocal: e.target.value })}
+                  placeholder="any name, e.g. justin"
+                  className="w-full rounded-l-lg border border-input bg-background px-4 py-3"
+                />
+                <span className="grid place-items-center rounded-r-lg border border-l-0 border-input bg-secondary px-4 text-sm font-semibold text-muted-foreground">
+                  @{MAIL_DOMAIN}
+                </span>
+              </div>
+            </label>
+
+            <label className="mt-4 block text-sm font-semibold">
+              Subject
+              <input
+                value={compose.subject}
+                onChange={(e) => setCompose({ ...compose, subject: e.target.value })}
+                className="mt-2 w-full rounded-lg border border-input bg-background px-4 py-3"
               />
             </label>
-          )}
+            <label className="mt-4 block text-sm font-semibold">
+              Message
+              <textarea
+                value={compose.message}
+                onChange={(e) => setCompose({ ...compose, message: e.target.value })}
+                rows={7}
+                className="mt-2 w-full rounded-lg border border-input bg-background px-4 py-3"
+              />
+            </label>
 
-          <label className="mt-4 block text-sm font-semibold">
-            Subject
-            <input
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              maxLength={200}
-              placeholder="A note from Orvella Cares"
-              className={inputCls}
-            />
-          </label>
-          <label className="mt-4 block text-sm font-semibold">
-            Message
-            <textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              maxLength={5000}
-              rows={6}
-              placeholder="Write your message here."
-              className={inputCls}
-            />
-          </label>
+            {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
 
-          {sentCount !== null && (
-            <p className="mt-3 text-sm font-semibold text-primary">
-              {replyTo ? "Reply sent." : `Sent to ${sentCount} recipient${sentCount === 1 ? "" : "s"}.`}
-            </p>
-          )}
-          {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
-
-          <div className="mt-4 flex gap-3">
-            <button
-              type="button"
-              onClick={() => void send()}
-              disabled={sending}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:bg-primary-deep disabled:opacity-60"
-            >
-              <Send className="h-4 w-4" />
-              {sending ? "Sending…" : replyTo ? "Send reply" : "Send"}
-            </button>
-            {replyTo && (
+            <div className="mt-5 flex gap-3">
               <button
                 type="button"
-                onClick={() => {
-                  setReplyTo(null);
-                  setSubject("");
-                }}
+                onClick={() => void send()}
+                disabled={sending}
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:bg-primary-deep disabled:opacity-60"
+              >
+                <Send className="h-4 w-4" /> {sending ? "Sending…" : "Send"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCompose(null)}
                 className="rounded-full border border-border px-6 py-3 font-semibold text-foreground transition hover:border-foreground"
               >
-                Cancel reply
+                Discard
               </button>
-            )}
-          </div>
-        </section>
-
-        <div className="mt-12 flex flex-wrap items-center gap-3">
-          <div className="relative min-w-56 flex-1">
-            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search subject, address or body"
-              className="w-full rounded-full border border-input bg-card py-3 pl-11 pr-4 text-sm"
-            />
-          </div>
-          <div className="flex gap-2">
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                  tab === t.id
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border text-muted-foreground hover:border-primary"
-                }`}
-              >
-                {t.label} ({t.count})
-              </button>
-            ))}
+            </div>
           </div>
         </div>
-
-        <div className="mt-6 space-y-4">
-          {visible.length === 0 && (
-            <p className="rounded-2xl bg-card p-6 text-muted-foreground shadow-sm ring-1 ring-border">
-              Nothing here matches. Messages land here as donations confirm and as contact-form
-              messages arrive.
-            </p>
-          )}
-          {visible.map((m) => (
-            <MailCard
-              key={m.id}
-              m={m}
-              onReply={(row) => {
-                setReplyTo(row);
-                setSubject(`Re: ${row.subject}`);
-                setMessage("");
-                setError("");
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-              onDelete={(id) => void remove(id)}
-            />
-          ))}
-        </div>
-      </main>
+      )}
     </div>
   );
 }

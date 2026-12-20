@@ -50,6 +50,12 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      // The mail subdomain (mail.yourdomain) is the door to the mailbox:
+      // anything requested there lands on the mailbox page.
+      const url = new URL(request.url);
+      if (url.hostname.startsWith("mail.") && url.pathname !== "/mail") {
+        return Response.redirect(new URL(`/mail${url.search}`, url).toString(), 302);
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
