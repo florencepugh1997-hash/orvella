@@ -301,7 +301,9 @@ function MailPage() {
           onClose?.();
         }}
         className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
-          view === f.id ? "bg-secondary text-primary" : "text-muted-foreground hover:bg-secondary/60"
+          view === f.id
+            ? "bg-primary text-primary-foreground shadow-lg shadow-primary/40 ring-2 ring-primary/30"
+            : "text-muted-foreground hover:bg-secondary/60"
         }`}
       >
         <span className="inline-flex items-center gap-2">
@@ -609,26 +611,28 @@ function MailPage() {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() =>
-          setCompose({
-            open: true,
-            to: "",
-            subject: "",
-            message: "",
-            fromLocal: "",
-            target: "subscribers",
-          })
-        }
-        className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground shadow-xl shadow-primary/30 transition hover:bg-primary-deep"
-      >
-        <PenSquare className="h-4 w-4" /> Compose
-      </button>
+      {!compose && (
+        <button
+          type="button"
+          onClick={() =>
+            setCompose({
+              open: true,
+              to: "",
+              subject: "",
+              message: "",
+              fromLocal: "",
+              target: "subscribers",
+            })
+          }
+          className="fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground shadow-xl shadow-primary/30 transition hover:bg-primary-deep"
+        >
+          <PenSquare className="h-4 w-4" /> Compose
+        </button>
+      )}
 
       {compose && (
         <div className="fixed inset-0 z-40 grid place-items-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[2rem] border border-white/60 bg-white/80 p-6 shadow-2xl backdrop-blur-2xl">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[2rem] bg-card p-6 shadow-2xl ring-1 ring-border">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-bold">
                 {compose.draftId ? "Edit draft" : "Compose"}
@@ -725,14 +729,14 @@ function MailPage() {
               <button
                 type="button"
                 onClick={() => void keepDraft()}
-                className="rounded-full border border-border px-6 py-3 font-semibold text-foreground transition hover:border-foreground"
+                className="rounded-full border-2 border-primary/50 px-6 py-3 font-semibold text-primary transition hover:border-primary hover:bg-secondary"
               >
                 Save draft
               </button>
               <button
                 type="button"
                 onClick={() => setCompose(null)}
-                className="rounded-full border border-border px-6 py-3 font-semibold text-muted-foreground transition hover:border-foreground"
+                className="rounded-full px-6 py-3 font-semibold text-muted-foreground transition hover:text-foreground"
               >
                 Discard
               </button>
