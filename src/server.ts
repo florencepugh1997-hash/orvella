@@ -53,14 +53,25 @@ export default {
     try {
       const url = new URL(request.url);
       const isMailHost = url.hostname.startsWith("mail.");
+      // Only browser page navigations get host routing. Server-function RPC
+      // calls and API posts use other paths/accept headers and must pass through.
+      const accept = request.headers.get("accept") ?? "";
+      const isDocNavigation = request.method === "GET" && accept.includes("text/html");
       if (isMailHost) {
         // The mail subdomain IS the mailbox. Redirect (not rewrite) so the
         // browser URL matches what the client router hydrates, otherwise the
         // main site would take over after hydration.
-        if (url.pathname !== "/mail" && !url.pathname.startsWith("/api/")) {
+        if (
+          url.pathname !== "/mail" &&
+          isDocNavigation &&
+          !url.pathname.startsWith("/api/")
+        ) {
           return Response.redirect(new URL(`/mail${url.search}`, url).toString(), 302);
         }
-      } else if (url.pathname === "/mail" || url.pathname.startsWith("/mail/")) {
+      } else if (
+        (url.pathname === "/mail" || url.pathname.startsWith("/mail/")) &&
+        isDocNavigation
+      ) {
         // The mailbox only lives on the mail subdomain.
         return Response.redirect(new URL("/", url).toString(), 302);
       } else if (

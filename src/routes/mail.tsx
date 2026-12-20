@@ -54,7 +54,8 @@ function MailPage() {
       setMails(await adminListMails({ data: { password: pw } }));
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not open the mailbox.");
+      console.error(e);
+      setError(e instanceof Error ? e.message : String(e) || "Could not open the mailbox.");
     }
   };
 
