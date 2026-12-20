@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { adminGetSiteStats } from "@/lib/analytics.functions";
 import { adminListDonations, adminSetStatus } from "@/lib/donations.functions";
 import { causes } from "@/lib/causes";
 
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/admin")({
 });
 
 type Row = Awaited<ReturnType<typeof adminListDonations>>[number];
+type Stats = Awaited<ReturnType<typeof adminGetSiteStats>>;
 
 const statusColor: Record<string, string> = {
   confirmed: "bg-primary/15 text-primary-deep",
@@ -25,12 +27,14 @@ function Admin() {
   const [authed, setAuthed] = useState(false);
   const [filter, setFilter] = useState<"review" | "all">("review");
   const [rows, setRows] = useState<Row[]>([]);
+  const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState("");
 
   async function load(pw = password, f = filter) {
     setError("");
     try {
       setRows(await adminListDonations({ data: { password: pw, filter: f } }));
+      setStats(await adminGetSiteStats({ data: { password: pw } }));
       setAuthed(true);
       sessionStorage.setItem("orvella-admin", pw);
     } catch (e) {
@@ -114,6 +118,96 @@ function Admin() {
             </Link>
           </div>
         </div>
+        {stats && (
+          <section className="mt-10">
+            <h2 className="font-display text-xl font-bold text-primary-deep">Site analytics</h2>
+            <div className="mt-4 grid gap-6 md:grid-cols-2">
+              <div className="rounded-lg bg-card p-6 shadow-sm ring-1 ring-border">
+                <div className="grid grid-cols-2 gap-6">
+                  <div>
+                    <div className="font-display text-3xl font-bold text-primary">
+                      {stats.views}
+                    </div>
+                    <div className="mt-1 text-sm text-muted-foreground">page views</div>
+                  </div>
+                  <div>
+                    <div className="font-display text-3xl font-bold text-primary">
+                      {stats.visitors}
+                    </div>
+                    <div className="mt-1 text-sm text-muted-foreground">unique visitors</div>
+                  </div>
+                </div>
+                <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Last 7 days
+                </p>
+                <div className="mt-2 flex items-end gap-1">
+                  {stats.daily.length === 0 && (
+                    <span className="text-sm text-muted-foreground">No visits recorded yet.</span>
+                  )}
+                  {stats.daily.map((d) => {
+                    const max = Math.max(...stats.daily.map((x) => x.count), 1);
+                    return (
+                      <div key={d.day} className="flex-1" title={`${d.day}: ${d.count}`}>
+                        <div
+                          className="rounded-t bg-primary/70"
+                          style={{ height: `${Math.max(4, (d.count / max) * 48)}px` }}
+                        />
+                        <div className="mt-1 text-center text-[10px] text-muted-foreground">
+                          {d.day.slice(5)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="rounded-lg bg-card p-6 shadow-sm ring-1 ring-border">
+                <h3 className="text-sm font-bold text-foreground">Where they are</h3>
+                {stats.countries.length === 0 && (
+                  <p className="mt-2 text-sm text-muted-foreground">No countries recorded yet.</p>
+                )}
+                <ul className="mt-3 space-y-2">
+                  {stats.countries.map((c) => (
+                    <li key={c.country} className="flex items-center gap-3 text-sm">
+                      <span className="w-10 font-semibold">{c.country}</span>
+                      <span className="h-2 flex-1 rounded-full bg-secondary">
+                        <span
+                          className="block h-2 rounded-full bg-primary"
+                          style={{
+                            width: `${(c.count / Math.max(stats.countries[0]?.count ?? 1, 1)) * 100}%`,
+                          }}
+                        />
+                      </span>
+                      <span className="w-8 text-right text-muted-foreground">{c.count}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-lg bg-card p-6 shadow-sm ring-1 ring-border">
+                <h3 className="text-sm font-bold text-foreground">Most viewed pages</h3>
+                <ul className="mt-3 space-y-1 text-sm">
+                  {stats.topPages.map((p) => (
+                    <li key={p.path} className="flex justify-between gap-3">
+                      <span className="truncate font-mono text-xs">{p.path}</span>
+                      <span className="text-muted-foreground">{p.count}</span>
+                    </li>
+                  ))}
+                  {stats.topPages.length === 0 && (
+                    <p className="text-sm text-muted-foreground">Nothing yet.</p>
+                  )}
+                </ul>
+              </div>
+              <div className="rounded-lg bg-card p-6 shadow-sm ring-1 ring-border">
+                <h3 className="text-sm font-bold text-foreground">How this is counted</h3>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Page loads only: static assets, the admin page and the mailbox are excluded.
+                  Country comes from your hosting edge headers (Vercel or Cloudflare). Visitors are
+                  counted by hashed IP, never raw addresses, and the mailbox lives on the mail
+                  subdomain only.
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
         {rows.length === 0 ? (
           <p className="mt-10 text-center text-muted-foreground">Nothing here right now.</p>
         ) : (

@@ -33,7 +33,7 @@ export type Donation = {
 
 let clientPromise: Promise<MongoClient> | undefined;
 
-async function getClient() {
+export async function getClient() {
   if (!clientPromise) {
     const uri = process.env["MONGODB_URI"];
     if (!uri) throw new Error("MONGODB_URI is not set. Add it to .env (see README).");

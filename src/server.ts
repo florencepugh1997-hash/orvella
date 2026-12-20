@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { recordVisit } from "./server/visits.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -50,11 +51,23 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
-      // The mail subdomain (mail.yourdomain) is the door to the mailbox:
-      // anything requested there lands on the mailbox page.
       const url = new URL(request.url);
-      if (url.hostname.startsWith("mail.") && url.pathname !== "/mail") {
-        return Response.redirect(new URL(`/mail${url.search}`, url).toString(), 302);
+      const isMailHost = url.hostname.startsWith("mail.");
+      if (isMailHost) {
+        // The mail subdomain IS the mailbox: every path there serves it.
+        if (url.pathname !== "/mail") {
+          request = new Request(new URL(`/mail${url.search}`, url), request);
+        }
+      } else if (url.pathname === "/mail" || url.pathname.startsWith("/mail/")) {
+        // The mailbox only lives on the mail subdomain.
+        return Response.redirect(new URL("/", url).toString(), 302);
+      } else if (
+        request.method === "GET" &&
+        !url.pathname.startsWith("/api/") &&
+        !url.pathname.startsWith("/admin") &&
+        !/\.[A-Za-z0-9]+$/.test(url.pathname)
+      ) {
+        void recordVisit(request).catch(() => {});
       }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
