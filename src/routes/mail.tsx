@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Archive,
   ArrowLeft,
@@ -134,6 +134,18 @@ function MailPage() {
     patch(m.id, { labels });
   };
 
+  // Push a history entry on mobile so the iOS swipe-back gesture returns to
+  // the list instead of leaving the mailbox.
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      setSelectedId((e.state as { sid?: string } | null)?.sid ?? null);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const isMobile = () => window.matchMedia("(max-width: 639px)").matches;
+
   const openMail = (m: MailRow) => {
     if (m.status === "draft") {
       setCompose({
@@ -148,6 +160,7 @@ function MailPage() {
       return;
     }
     setSelectedId(m.id);
+    if (isMobile()) history.pushState({ sid: m.id }, "");
     if (!m.read) patch(m.id, { read: true });
   };
 
@@ -288,25 +301,18 @@ function MailPage() {
 
   return (
     <div className="flex h-screen flex-col bg-background font-sans text-foreground">
-      <header className="flex shrink-0 items-center gap-3 border-b border-border bg-card px-4 py-3">
+      <header className="flex shrink-0 items-center gap-3 border-b border-white/50 bg-white/70 px-4 py-3 backdrop-blur-2xl">
         <Link to="/" className="shrink-0">
           <img src="/orvellalogo.png" alt="Orvella Cares" className="h-9 w-auto" />
         </Link>
-        <div className="relative shrink-0 sm:hidden">
-          <button
-            type="button"
-            aria-label="Folders"
-            onClick={() => setMenuOpen((v) => !v)}
-            className="rounded-lg border border-border p-2 text-foreground"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          {menuOpen && (
-            <div className="absolute left-0 top-full z-30 mt-2 w-48 rounded-xl bg-card p-2 shadow-lg ring-1 ring-border">
-              {folderButtons(() => setMenuOpen(false))}
-            </div>
-          )}
-        </div>
+        <button
+          type="button"
+          aria-label="Folders"
+          onClick={() => setMenuOpen(true)}
+          className="shrink-0 rounded-lg border border-border p-2 text-foreground sm:hidden"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
         <div className="relative mx-auto w-full max-w-md">
           <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
@@ -316,26 +322,10 @@ function MailPage() {
             className="w-full rounded-full border border-input bg-background py-2.5 pl-11 pr-4 text-sm outline-none focus:border-primary"
           />
         </div>
-        <button
-          type="button"
-          onClick={() =>
-            setCompose({
-              open: true,
-              to: "",
-              subject: "",
-              message: "",
-              fromLocal: "",
-              target: "subscribers",
-            })
-          }
-          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-deep"
-        >
-          <PenSquare className="h-4 w-4" /> Compose
-        </button>
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-56 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-3 py-4 sm:flex">
+        <aside className="hidden w-56 shrink-0 flex-col overflow-y-auto border-r border-white/50 bg-white/60 px-3 py-4 backdrop-blur-xl sm:flex">
           {folderButtons()}
           <p className="mt-auto px-3 text-xs leading-relaxed text-muted-foreground">
             "logged" means stored but not delivered yet: add RESEND_API_KEY to start sending for
@@ -434,7 +424,10 @@ function MailPage() {
               <div className="flex items-center gap-3 border-b border-border bg-card px-5 py-3">
                 <button
                   type="button"
-                  onClick={() => setSelectedId(null)}
+                  onClick={() => {
+                    if (isMobile()) history.back();
+                    else setSelectedId(null);
+                  }}
                   className="inline-flex items-center gap-1 text-sm font-semibold text-primary sm:hidden"
                 >
                   <ArrowLeft className="h-4 w-4" /> Back
@@ -584,9 +577,46 @@ function MailPage() {
         </section>
       </div>
 
+      <div
+        className={`fixed inset-0 z-40 sm:hidden ${menuOpen ? "" : "pointer-events-none"}`}
+        aria-hidden={!menuOpen}
+      >
+        <div
+          onClick={() => setMenuOpen(false)}
+          className={`absolute inset-0 bg-black/20 backdrop-blur-md transition-opacity duration-300 ${
+            menuOpen ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className={`absolute left-0 top-0 flex h-full w-64 flex-col overflow-y-auto rounded-r-[2rem] border-r border-white/60 bg-white/70 p-4 shadow-2xl backdrop-blur-2xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+            menuOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          {folderButtons(() => setMenuOpen(false))}
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={() =>
+          setCompose({
+            open: true,
+            to: "",
+            subject: "",
+            message: "",
+            fromLocal: "",
+            target: "subscribers",
+          })
+        }
+        className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground shadow-xl shadow-primary/30 transition hover:bg-primary-deep"
+      >
+        <PenSquare className="h-4 w-4" /> Compose
+      </button>
+
       {compose && (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-black/40 p-4">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-6 shadow-xl ring-1 ring-border">
+        <div className="fixed inset-0 z-40 grid place-items-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[2rem] border border-white/60 bg-white/80 p-6 shadow-2xl backdrop-blur-2xl">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-bold">
                 {compose.draftId ? "Edit draft" : "Compose"}
