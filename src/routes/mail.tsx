@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Archive,
   ArrowLeft,
@@ -239,6 +240,8 @@ function MailPage() {
   const isMobile = () => window.matchMedia("(max-width: 639px)").matches;
 
   const [flashId, setFlashId] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   // Tap shines the row green for a split second, then opens it.
   const tapMail = (m: MailRow) => {
@@ -703,24 +706,28 @@ function MailPage() {
         </div>
       </div>
 
-      {!compose && (
-        <button
-          type="button"
-          onClick={() =>
-            setCompose({
-              open: true,
-              to: "",
-              subject: "",
-              message: "",
-              fromLocal: "",
-              target: "subscribers",
-            })
-          }
-          className="fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground shadow-xl shadow-primary/30 transition hover:bg-primary-deep"
-        >
-          <PenSquare className="h-4 w-4" /> Compose
-        </button>
-      )}
+      {!compose &&
+        mounted &&
+        createPortal(
+          <button
+            type="button"
+            onClick={() =>
+              setCompose({
+                open: true,
+                to: "",
+                subject: "",
+                message: "",
+                fromLocal: "",
+                target: "subscribers",
+              })
+            }
+            style={{ position: "fixed", right: "1.25rem", bottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
+            className="z-50 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground shadow-xl shadow-primary/30 transition hover:bg-primary-deep"
+          >
+            <PenSquare className="h-4 w-4" /> Compose
+          </button>,
+          document.body,
+        )}
 
       {compose && (
         <div className="fixed inset-0 z-40 grid place-items-center bg-black/40 p-4 backdrop-blur-sm">
@@ -828,7 +835,7 @@ function MailPage() {
               <button
                 type="button"
                 onClick={() => setCompose(null)}
-                className="rounded-full px-6 py-3 font-semibold text-muted-foreground transition hover:text-foreground"
+                className="rounded-full border-2 border-destructive/60 px-6 py-3 font-semibold text-destructive transition hover:border-destructive hover:bg-destructive/10"
               >
                 Discard
               </button>
