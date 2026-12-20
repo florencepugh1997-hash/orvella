@@ -54,9 +54,11 @@ export default {
       const url = new URL(request.url);
       const isMailHost = url.hostname.startsWith("mail.");
       if (isMailHost) {
-        // The mail subdomain IS the mailbox: every path there serves it.
-        if (url.pathname !== "/mail") {
-          request = new Request(new URL(`/mail${url.search}`, url), request);
+        // The mail subdomain IS the mailbox. Redirect (not rewrite) so the
+        // browser URL matches what the client router hydrates, otherwise the
+        // main site would take over after hydration.
+        if (url.pathname !== "/mail" && !url.pathname.startsWith("/api/")) {
+          return Response.redirect(new URL(`/mail${url.search}`, url).toString(), 302);
         }
       } else if (url.pathname === "/mail" || url.pathname.startsWith("/mail/")) {
         // The mailbox only lives on the mail subdomain.
