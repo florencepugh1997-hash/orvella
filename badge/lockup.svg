@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
+  <g transform="translate(300, 60) scale(2.0)">
+    <path d="M 50.00 7.00 C 59.56 -3.15, 68.29 -0.81, 71.50 12.76 C 84.85 8.76, 91.24 15.15, 87.24 28.50 C 100.81 31.71, 103.15 40.44, 93.00 50.00 C 103.15 59.56, 100.81 68.29, 87.24 71.50 C 91.24 84.85, 84.85 91.24, 71.50 87.24 C 68.29 100.81, 59.56 103.15, 50.00 93.00 C 40.44 103.15, 31.71 100.81, 28.50 87.24 C 15.15 91.24, 8.76 84.85, 12.76 71.50 C -0.81 68.29, -3.15 59.56, 7.00 50.00 C -3.15 40.44, -0.81 31.71, 12.76 28.50 C 8.76 15.15, 15.15 8.76, 28.50 12.76 C 31.71 -0.81, 40.44 -3.15, 50.00 7.00 Z" fill="url(#g2)" filter="url(#s2)"/>
+    <path d="M 31.5 51.5 L 44.5 64.5 L 70 37" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1C8CFF"/>
+      <stop offset="1" stop-color="#0866FF"/>
+    </linearGradient>
+    <filter id="s2" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#000" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <text x="525" y="185" font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="92" font-weight="700" fill="#050505" letter-spacing="-1.5">Your Name</text>
+</svg>

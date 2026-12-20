@@ -1,6 +1,12 @@
 import { mailMessages, type MailMessage } from "@/server/db.server";
 
-export type MailInput = { to: string[]; subject: string; text: string; html?: string };
+export type MailInput = {
+  to: string[];
+  subject: string;
+  text: string;
+  html?: string | undefined;
+  from?: string | undefined;
+};
 
 export function siteUrl() {
   return process.env["SITE_URL"] ?? "https://orvellacares.org";
@@ -34,7 +40,7 @@ ${innerHtml}
 
 // Sends through Resend when RESEND_API_KEY is set. Without a key the message is
 // stored in the outbox collection instead, so nothing is silently lost.
-export async function sendMail({ to, subject, text, html }: MailInput) {
+export async function sendMail({ to, subject, text, html, from }: MailInput) {
   const key = process.env["RESEND_API_KEY"];
   let status: "sent" | "logged" = "logged";
   if (key) {
@@ -42,7 +48,9 @@ export async function sendMail({ to, subject, text, html }: MailInput) {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: process.env["MAIL_FROM"] ?? "Orvella Cares <onboarding@resend.dev>",
+        from: from
+          ? `Orvella Cares <${from}>`
+          : (process.env["MAIL_FROM"] ?? "Orvella Cares <onboarding@resend.dev>"),
         to,
         subject,
         text,
@@ -62,6 +70,7 @@ export async function sendMail({ to, subject, text, html }: MailInput) {
     subject,
     text,
     html,
+    sender: from,
     status,
     createdAt: new Date(),
   };

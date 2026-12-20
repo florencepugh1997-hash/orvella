@@ -1,8 +1,21 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { timingSafeEqual } from "node:crypto";
+import { ObjectId } from "mongodb";
 import { mailMessages, newsletterSubscribers } from "@/server/db.server";
 import { brandedEmail, escapeHtml, sendMail } from "@/server/mailer.server";
+
+const mailId = z.string().regex(/^[0-9a-f]{24}$/i, "Invalid mail id");
+const fromLocal = z
+  .string()
+  .trim()
+  .regex(/^[a-z0-9._-]{1,60}$/i, "Use letters, numbers, dots, dashes or underscores only");
+
+function senderAddress(local?: string) {
+  if (!local) return undefined;
+  const domain = process.env["MAIL_DOMAIN"] ?? "orvellacares.org";
+  return `${local}@${domain}`;
+}
 
 function checkAdmin(password: string) {
   const expected = process.env["ADMIN_PASSWORD"];
@@ -25,9 +38,47 @@ export const adminListMails = createServerFn({ method: "POST" })
       from: m.from,
       subject: m.subject,
       text: m.text,
+      html: m.html,
       status: m.status,
+      sender: m.sender,
       createdAt: m.createdAt.toISOString(),
     }));
+  });
+
+export const sendReply = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      password: z.string(),
+      to: z.string().trim().email().max(200),
+      subject: z.string().trim().min(1).max(200),
+      message: z.string().trim().min(1).max(5000),
+      fromLocal: fromLocal.optional(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    checkAdmin(data.password);
+    await sendMail({
+      to: [data.to],
+      subject: data.subject,
+      text: data.message,
+      from: senderAddress(data.fromLocal),
+      html: brandedEmail(
+        data.message
+          .split(/\n{2,}|\n/)
+          .map((p) => `<p style="margin:0 0 16px;">${escapeHtml(p)}</p>`)
+          .join(""),
+      ),
+    });
+    return { ok: true };
+  });
+
+export const adminDeleteMail = createServerFn({ method: "POST" })
+  .validator(z.object({ password: z.string(), id: mailId }))
+  .handler(async ({ data }) => {
+    checkAdmin(data.password);
+    const col = await mailMessages();
+    await col.deleteOne({ _id: new ObjectId(data.id) });
+    return { ok: true };
   });
 
 export const sendNewsletterEmail = createServerFn({ method: "POST" })
@@ -38,6 +89,7 @@ export const sendNewsletterEmail = createServerFn({ method: "POST" })
       message: z.string().trim().min(1).max(5000),
       target: z.enum(["subscribers", "custom"]),
       emails: z.array(z.string().trim().email().max(200)).max(50).optional(),
+      fromLocal: fromLocal.optional(),
     }),
   )
   .handler(async ({ data }) => {
@@ -56,8 +108,9 @@ export const sendNewsletterEmail = createServerFn({ method: "POST" })
         .map((p) => `<p style="margin:0 0 16px;">${escapeHtml(p)}</p>`)
         .join(""),
     );
+    const from = senderAddress(data.fromLocal);
     for (const email of recipients) {
-      await sendMail({ to: [email], subject: data.subject, text: data.message, html });
+      await sendMail({ to: [email], subject: data.subject, text: data.message, html, from });
     }
     return { sent: recipients.length };
   });
