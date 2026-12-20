@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, Inbox, PenSquare, Reply, Search, Send, Trash2, X } from "lucide-react";
+import { ArrowLeft, Inbox, Menu, PenSquare, Reply, Search, Send, Trash2, X } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import {
   adminDeleteMail,
@@ -45,6 +45,7 @@ function MailPage() {
   const [folder, setFolder] = useState<"inbox" | "outbox">("inbox");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [compose, setCompose] = useState<Compose | null>(null);
   const [sending, setSending] = useState(false);
@@ -170,6 +171,39 @@ function MailPage() {
         <Link to="/" className="shrink-0">
           <img src="/orvellalogo.png" alt="Orvella Cares" className="h-9 w-auto" />
         </Link>
+        <div className="relative shrink-0 sm:hidden">
+          <button
+            type="button"
+            aria-label="Folders"
+            onClick={() => setMenuOpen((v) => !v)}
+            className="rounded-lg border border-border p-2 text-foreground"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          {menuOpen && (
+            <div className="absolute left-0 top-full z-30 mt-2 w-44 rounded-xl bg-card p-2 shadow-lg ring-1 ring-border">
+              {folders.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => {
+                    setFolder(f.id);
+                    setSelectedId(null);
+                    setMenuOpen(false);
+                  }}
+                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${
+                    folder === f.id
+                      ? "bg-secondary text-primary"
+                      : "text-muted-foreground hover:bg-secondary/60"
+                  }`}
+                >
+                  <span>{f.label}</span>
+                  <span className="text-xs">{f.count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="relative mx-auto w-full max-w-md">
           <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
