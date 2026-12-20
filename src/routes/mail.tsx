@@ -133,11 +133,19 @@ function inView(m: MailRow, v: View) {
 }
 
 // Make links inside received HTML open in a new tab so a sandboxed iframe can
-// never navigate the mailbox itself away.
+// never navigate the mailbox itself away, and force desktop-designed emails
+// (fixed-width tables, wide images) to fit the device width instead of being
+// cut off.
+const FIT_STYLE =
+  "<style>html,body{margin:0;padding:0}body{padding:12px!important}*{max-width:100%!important;box-sizing:border-box!important}img{height:auto!important}table{max-width:100%!important}td,th{word-break:break-word}</style>";
+
 function renderableHtml(html: string) {
-  return html.replace(/<a\s([^>]*)>/gi, (whole, attrs: string) =>
+  const withLinks = html.replace(/<a\s([^>]*)>/gi, (whole, attrs: string) =>
     /target=/i.test(attrs) ? whole : `<a ${attrs} target="_blank" rel="noopener noreferrer">`,
   );
+  return /<head[^>]*>/i.test(withLinks)
+    ? withLinks.replace(/<head[^>]*>/i, (m) => `${m}${FIT_STYLE}`)
+    : `${FIT_STYLE}${withLinks}`;
 }
 
 function snippet(m: MailRow) {
@@ -759,7 +767,7 @@ function MailPage() {
               </div>
 
               <div className="flex-1 overflow-y-auto p-6">
-                <p className="text-sm text-muted-foreground">
+                <p className="break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">
                   {addressLine(selected)} · {new Date(selected.createdAt).toLocaleString()} ·{" "}
                   <span className="font-semibold text-primary">{selected.status}</span>
                 </p>
@@ -797,13 +805,13 @@ function MailPage() {
                         className="h-[70vh] w-full rounded-lg border border-border bg-white"
                       />
                     ) : (
-                      <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground">
+                      <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-foreground [overflow-wrap:anywhere]">
                         {selected.text}
                       </pre>
                     )}
                   </div>
                 ) : (
-                  <pre className="mt-5 whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground">
+                  <pre className="mt-5 whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-foreground [overflow-wrap:anywhere]">
                     {selected.text}
                   </pre>
                 )}
