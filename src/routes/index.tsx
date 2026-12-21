@@ -160,6 +160,9 @@ function Index() {
               <Link to="/donate" search={{}} className="hover:text-primary">Donate</Link>
               <Link to="/newsletter" className="hover:text-primary">Newsletter</Link>
               <a href="mailto:hello@orvellacares.org" className="hover:text-primary">hello@orvellacares.org</a>
+              <a href="tel:+14044653805" className="hover:text-primary">Call or text: (404) 465-3805</a>
+              <a href="https://wa.me/14044653805" target="_blank" rel="noreferrer" className="hover:text-primary">WhatsApp: (404) 465-3805</a>
+              <a href="https://t.me/orvellacares" target="_blank" rel="noreferrer" className="hover:text-primary">Telegram: @orvellacares</a>
             </nav>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Earth, HandHeart, Heart, Loader2, Mail, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { ChevronDown, Earth, HandHeart, Heart, Loader2, Mail, MessageCircle, Phone, Send, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { causes, gallery } from "@/lib/causes";
 import { CONTACT_INBOX, submitContact } from "@/lib/contact.functions";
@@ -260,8 +260,40 @@ export function ContactSection() {
             <a href={`mailto:${CONTACT_INBOX}`} className="font-semibold text-primary">
               {CONTACT_INBOX}
             </a>{" "}
-            directly.
+            directly, or reach us by phone, WhatsApp or Telegram.
           </p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <a
+              href="tel:+14044653805"
+              className="flex items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary"
+            >
+              <Phone className="h-4 w-4 shrink-0 text-primary" /> Call or text: (404) 465-3805
+            </a>
+            <a
+              href="https://wa.me/14044653805"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary"
+            >
+              <MessageCircle className="h-4 w-4 shrink-0 text-primary" /> WhatsApp: (404) 465-3805
+            </a>
+            <a
+              href="https://t.me/orvellacares"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary"
+            >
+              <Send className="h-4 w-4 shrink-0 text-primary" /> Telegram: @orvellacares
+            </a>
+            <a
+              href="https://t.me/+14044653805"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary"
+            >
+              <Send className="h-4 w-4 shrink-0 text-primary" /> Telegram: (404) 465-3805
+            </a>
+          </div>
           {state === "done" ? (
             <p className="mt-6 text-center font-semibold text-primary">
               Thanks! Your message is with the team.
