@@ -19,7 +19,7 @@ export const posts: Post[] = [
       "Every few weeks somebody emails us the same question, and it is the correct question to ask: what does my twenty-five dollars actually do? Not the brochure version, the receipt version. So this post is the receipt, item by item, at five different amounts.",
       "Twenty-five dollars buys two school bags, fully packed. That means two exercise books in every subject the child takes, a box of pencils, a ruler, one uniform that fits, and shoes. It does not buy the fees, and it never will, because fees are the part we pay separately and directly to the school office.",
       "Fifty dollars buys a family of five one week of food parcels. Rice, beans, oil, salt, sugar, porridge flour and a soap block, enough to get a household through seven dinners without improvising. We deliver to the door because the families who need this most are usually the ones who cannot travel to a distribution point.",
-      "One hundred dollars covers a full course of antenatal checkups for one young mother, plus half of a delivery kit: the clean sheets, the cord cuts, the soap and the gloves that make a safe birth possible even when the clinic is far.",
+      "One hundred dollars covers a full course of antenatal checkups for one young mother, plus half of a delivery kit: the clean sheets, the cord clamps, the soap and the gloves that make a safe birth possible even when the clinic is far.",
       "Five hundred dollars pays a primary school term of fees for eleven children, paid to the school office against a receipt, and covers the uniforms for the three who arrive in nothing. We have done this four times. Every time, the school sent a written note afterward, and every time that note is in the campaign file.",
       "A thousand dollars puts a visible dent in a borehole: roughly forty metres of drilling, depending on the ground. The rest of the well comes from other donors and from the committee's own maintenance fund, which is the part that keeps the water running after the truck leaves.",
       "Notice that none of these amounts includes a salary for us. The site takes no percentage. The volunteers on the ground work for a small stipend that comes out of the campaign budget, and the stipend is listed on the closing receipt like every other line.",
@@ -28,6 +28,11 @@ export const posts: Post[] = [
       "When a campaign closes, the receipt goes out publicly: what was raised, what it bought, who received it, in that order. If a line is missing, tell us and we will add it or refund it.",
       "Sometimes a campaign raises more than the cause needed. Then the surplus does not disappear into a general fund; it goes to the next priority the community named, and we say so in the receipt, because surprise money is how charities get their reputation.",
       "So here is the whole promise in one sentence: every dollar you give lands on a named thing, in a named place, on a named day, and you will be shown the receipt. If we ever cannot show you that, we would rather give your money back.",
+      "But the most important number is not any of these. It is zero: zero percent of your gift goes to administration. Every cent you give lands on the cause you picked.",
+      "If you give twenty-five dollars for school bags, twenty-five dollars goes to school bags. If you give ten thousand dollars for clean water, ten thousand dollars goes to the pump and the training and the spare parts kit. That is not a slogan. It is the rule.",
+      "And because every donation is on the blockchain, you can watch it arrive. You do not have to trust us. You can see it yourself.",
+      "This is how we keep the promise: by showing our work, by naming the supplier, by naming the school, by naming the child whose name is on the uniform.",
+      "We do not take your trust for granted. We earn it, one receipt at a time.",
     ],
   },
   {
@@ -50,6 +55,9 @@ export const posts: Post[] = [
       "Costs, plainly: a borehole with pump, cap and apron runs between four and seven thousand dollars depending on depth and ground. Your share, if you give a hundred, is roughly forty metres of drilling. The committee's fund, usually a few dollars a household a month, is what keeps it alive in year five.",
       "We have drilled in places where the committee refused to exist until we trained them first, and in places where the committee existed before we arrived and knew more about pump seals than we did. Both are fine. What is not fine is a pump with no owner and a photograph of one.",
       "So when you support the clean water cause, you are not buying a well. You are buying a committee, a logbook, a spare-part fund and forty metres of hope in the ground. The well is just what that package looks like when it is working.",
+      "We have seen pumps that have been running for six years because a committee took them seriously. We have seen pumps that died in six months because nobody was elected to look after them. The difference is not the geology. It is the people.",
+      "When you donate to clean water, you are not buying a piece of metal. You are buying a committee that will still be meeting in five years, arguing about the budget, collecting the spare-parts levy, and making sure the pump keeps turning.",
+      "That is the difference between charity that leaves and charity that stays.",
     ],
   },
   {
@@ -72,6 +80,8 @@ export const posts: Post[] = [
       "At term end the school sends a one-page report: enrolment, attendance, the names of children who left and why. We read every one, and the ones that say 'could not pay' get a call, not a file note.",
       "What five hundred dollars buys, concretely: a term of fees for eleven children, uniforms for the three who arrive in nothing, and glasses for whoever the teacher flags. We have done this four times. The fourth cohort ended with a girl who now sits top of her class and teaches her brother his letters on the walk to school.",
       "The promise here is unglamorous and specific: no bright child loses a year to a two-month fee gap or a pair of shoes. Everything else about education, the dreams and the studying, the children handle themselves. We handle the receipts.",
+      "One of the girls in our first cohort is now in secondary school. She walks past the school she almost left and sometimes stops to talk to the younger ones. She tells them: fees can be found. Uniforms can be found. But you have to show up first. And she is proof.",
+      "She is the reason we keep doing this. Not because the problem is solved, but because one child showed us it can be.",
     ],
   },
   {
@@ -168,7 +178,7 @@ export const posts: Post[] = [
     tag: "Ethics",
     date: "October 2026",
     excerpt:
-      "Every face on this website chose to be there, in writing. Here is the rule, the paperwork, and what we publish instead when a family says no.",
+      "Every face on this site chose to be there, in writing. Here is the rule, the paperwork, and what we publish instead when a family says no.",
     paragraphs: [
       "The rule is one sentence and it has never been broken: no face on this site without written consent, from the person in the photo or, for children, from the guardian who signed. Not verbal, not implied, not 'they seemed happy'. Written.",
       "The paperwork is boring on purpose. A one-page slip: name, what is photographed, where it may appear (site, newsletter, social), duration, and a line for withdrawal at any time. Signed, dated, filed. The folder lives at the office and, yes, we will show it to you.",

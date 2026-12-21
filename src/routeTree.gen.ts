@@ -15,6 +15,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as DonateRouteImport } from './routes/donate'
 import { Route as MailRouteImport } from './routes/mail'
+import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TransparencyRouteImport } from './routes/transparency'
 import { Route as ApiMailInRouteImport } from './routes/api.mail-in'
@@ -50,6 +51,11 @@ const MailRoute = MailRouteImport.update({
   path: '/mail',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NewsletterRoute = NewsletterRouteImport.update({
+  id: '/newsletter',
+  path: '/newsletter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TeamRoute = TeamRouteImport.update({
   id: '/team',
   path: '/team',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRouteWithChildren
   '/donate': typeof DonateRoute
   '/mail': typeof MailRoute
+  '/newsletter': typeof NewsletterRoute
   '/team': typeof TeamRoute
   '/transparency': typeof TransparencyRoute
   '/api/mail-in': typeof ApiMailInRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogRouteWithChildren
   '/donate': typeof DonateRoute
   '/mail': typeof MailRoute
+  '/newsletter': typeof NewsletterRoute
   '/team': typeof TeamRoute
   '/transparency': typeof TransparencyRoute
   '/api/mail-in': typeof ApiMailInRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/blog': typeof BlogRouteWithChildren
   '/donate': typeof DonateRoute
   '/mail': typeof MailRoute
+  '/newsletter': typeof NewsletterRoute
   '/team': typeof TeamRoute
   '/transparency': typeof TransparencyRoute
   '/api/mail-in': typeof ApiMailInRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/donate'
     | '/mail'
+    | '/newsletter'
     | '/team'
     | '/transparency'
     | '/api/mail-in'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/donate'
     | '/mail'
+    | '/newsletter'
     | '/team'
     | '/transparency'
     | '/api/mail-in'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/donate'
     | '/mail'
+    | '/newsletter'
     | '/team'
     | '/transparency'
     | '/api/mail-in'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRouteWithChildren
   DonateRoute: typeof DonateRoute
   MailRoute: typeof MailRoute
+  NewsletterRoute: typeof NewsletterRoute
   TeamRoute: typeof TeamRoute
   TransparencyRoute: typeof TransparencyRoute
   ApiMailInRoute: typeof ApiMailInRoute
@@ -201,6 +214,13 @@ declare module '@tanstack/react-router' {
       path: '/mail'
       fullPath: '/mail'
       preLoaderRoute: typeof MailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/newsletter': {
+      id: '/newsletter'
+      path: '/newsletter'
+      fullPath: '/newsletter'
+      preLoaderRoute: typeof NewsletterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/team': {
@@ -251,6 +271,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRouteWithChildren,
   DonateRoute: DonateRoute,
   MailRoute: MailRoute,
+  NewsletterRoute: NewsletterRoute,
   TeamRoute: TeamRoute,
   TransparencyRoute: TransparencyRoute,
   ApiMailInRoute: ApiMailInRoute,
