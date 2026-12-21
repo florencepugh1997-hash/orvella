@@ -88,7 +88,7 @@ function TeamPage() {
             className="rounded-full border border-border px-6 py-3 font-semibold text-foreground transition hover:border-foreground"
           >
             Write to us
-          </Link>
+          </a>
         </div>
 
         <h2 className="pt-4 font-display text-2xl font-bold text-foreground mt-8">
