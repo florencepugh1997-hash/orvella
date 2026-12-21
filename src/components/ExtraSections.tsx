@@ -285,14 +285,6 @@ export function ContactSection() {
             >
               <Send className="h-4 w-4 shrink-0 text-primary" /> Telegram: @orvellacares
             </a>
-            <a
-              href="https://t.me/+14044653805"
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary"
-            >
-              <Send className="h-4 w-4 shrink-0 text-primary" /> Telegram: (404) 465-3805
-            </a>
           </div>
           {state === "done" ? (
             <p className="mt-6 text-center font-semibold text-primary">
