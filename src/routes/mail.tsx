@@ -127,7 +127,7 @@ function defaultFolder(m: MailRow) {
 function inView(m: MailRow, v: View) {
   const folder = defaultFolder(m);
   if (v === "all") return folder !== "bin";
-  if (v === "unread") return m.status === "received" && !m.read;
+  if (v === "unread") return folder !== "bin" && m.status === "received" && !m.read;
   if (v === "starred") return m.starred;
   if (v === "bin") return folder === "bin";
   return folder === v;
@@ -332,6 +332,27 @@ function MailPage() {
     } catch (e) {
       console.error(e);
       setError(e instanceof Error ? e.message : "Could not apply the action.");
+    }
+    exitSelect();
+  };
+
+  const deleteForever = async () => {
+    if (selection.length === 0) return;
+    if (
+      !window.confirm(
+        `Delete ${selection.length} message${selection.length === 1 ? "" : "s"} forever? This cannot be undone.`,
+      )
+    )
+      return;
+    try {
+      await Promise.all(
+        selection.map((id) => adminDeleteMail({ data: { password, id } })),
+      );
+      setMails((cur) => cur?.filter((x) => !selection.includes(x.id)) ?? null);
+      setSelectedId((cur) => (cur && selection.includes(cur) ? null : cur));
+    } catch (e) {
+      console.error(e);
+      setError(e instanceof Error ? e.message : "Could not delete the messages.");
     }
     exitSelect();
   };
@@ -856,7 +877,7 @@ function MailPage() {
       </div>
 
       {selectMode && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-xl">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center gap-2 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-xl">
           <button
             type="button"
             aria-label="Done selecting"
@@ -899,17 +920,26 @@ function MailPage() {
             </button>
           )}
           {view === "bin" ? (
-            <button
-              type="button"
-              onClick={() =>
-                void applyBulk((m) => ({
-                  folder: m.status === "received" ? "inbox" : "sent",
-                }))
-              }
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-primary/50 px-3 py-2 text-xs font-semibold text-primary hover:bg-secondary"
-            >
-              <RotateCcw className="h-3.5 w-3.5" /> Restore
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() =>
+                  void applyBulk((m) => ({
+                    folder: m.status === "received" ? "inbox" : "sent",
+                  }))
+                }
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-primary/50 px-3 py-2 text-xs font-semibold text-primary hover:bg-secondary"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Restore
+              </button>
+              <button
+                type="button"
+                onClick={() => void deleteForever()}
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-destructive/60 px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Delete forever
+              </button>
+            </>
           ) : (
             <button
               type="button"
