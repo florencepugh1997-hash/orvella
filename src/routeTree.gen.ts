@@ -19,6 +19,7 @@ import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TransparencyRouteImport } from './routes/transparency'
 import { Route as ApiMailInRouteImport } from './routes/api.mail-in'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogPostIdRouteImport } from './routes/blog.$postId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -71,6 +72,11 @@ const ApiMailInRoute = ApiMailInRouteImport.update({
   path: '/api/mail-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BlogRoute,
+} as any)
 const BlogPostIdRoute = BlogPostIdRouteImport.update({
   id: '/$postId',
   path: '/$postId',
@@ -89,12 +95,12 @@ export interface FileRoutesByFullPath {
   '/transparency': typeof TransparencyRoute
   '/api/mail-in': typeof ApiMailInRoute
   '/blog/$postId': typeof BlogPostIdRoute
+  '/blog/': typeof BlogIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
-  '/blog': typeof BlogRouteWithChildren
   '/donate': typeof DonateRoute
   '/mail': typeof MailRoute
   '/newsletter': typeof NewsletterRoute
@@ -102,6 +108,7 @@ export interface FileRoutesByTo {
   '/transparency': typeof TransparencyRoute
   '/api/mail-in': typeof ApiMailInRoute
   '/blog/$postId': typeof BlogPostIdRoute
+  '/blog': typeof BlogIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -116,6 +123,7 @@ export interface FileRoutesById {
   '/transparency': typeof TransparencyRoute
   '/api/mail-in': typeof ApiMailInRoute
   '/blog/$postId': typeof BlogPostIdRoute
+  '/blog/': typeof BlogIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -131,12 +139,12 @@ export interface FileRouteTypes {
     | '/transparency'
     | '/api/mail-in'
     | '/blog/$postId'
+    | '/blog/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/admin'
-    | '/blog'
     | '/donate'
     | '/mail'
     | '/newsletter'
@@ -144,6 +152,7 @@ export interface FileRouteTypes {
     | '/transparency'
     | '/api/mail-in'
     | '/blog/$postId'
+    | '/blog'
   id:
     | '__root__'
     | '/'
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/transparency'
     | '/api/mail-in'
     | '/blog/$postId'
+    | '/blog/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -244,6 +254,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMailInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof BlogRoute
+    }
     '/blog/$postId': {
       id: '/blog/$postId'
       path: '/$postId'
@@ -256,10 +273,12 @@ declare module '@tanstack/react-router' {
 
 interface BlogRouteChildren {
   BlogPostIdRoute: typeof BlogPostIdRoute
+  BlogIndexRoute: typeof BlogIndexRoute
 }
 
 const BlogRouteChildren: BlogRouteChildren = {
   BlogPostIdRoute: BlogPostIdRoute,
+  BlogIndexRoute: BlogIndexRoute,
 }
 
 const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)

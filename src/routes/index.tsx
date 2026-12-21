@@ -38,6 +38,7 @@ function Index() {
             <Link to="/blog" className="hidden hover:text-primary lg:inline">Blog</Link>
             <Link to="/transparency" className="hidden hover:text-primary lg:inline">Transparency</Link>
             <Link to="/team" className="hidden hover:text-primary lg:inline">Team</Link>
+            <Link to="/newsletter" className="hidden hover:text-primary lg:inline">Newsletter</Link>
             <Link to="/donate" search={{}} className="rounded-full bg-primary px-5 py-2.5 text-primary-foreground transition hover:bg-primary-deep">
               Donate
             </Link>
@@ -157,7 +158,7 @@ function Index() {
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-foreground">Get involved</p>
             <nav className="mt-4 flex flex-col gap-2 text-sm text-muted-foreground">
               <Link to="/donate" search={{}} className="hover:text-primary">Donate</Link>
-              <a href="#newsletter" className="hover:text-primary">Newsletter</a>
+              <Link to="/newsletter" className="hover:text-primary">Newsletter</Link>
               <a href="mailto:hello@orvellacares.org" className="hover:text-primary">hello@orvellacares.org</a>
             </nav>
           </div>
