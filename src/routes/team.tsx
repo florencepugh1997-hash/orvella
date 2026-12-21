@@ -15,7 +15,7 @@ const team = [
   {
     name: "Maria Chen",
     role: "Founder & Executive Director",
-    bio: "Maria started Orvella Cares in 2023 after watching a donation disappear into an organization that could not show a receipt. She leads strategy, partnerships and donor relations, and makes sure every gift is traceable from dollar to delivery. She still answers the hard emails herself.",
+    bio: "Maria started Orvella Cares in 2021 after watching a donation disappear into an organization that could not show a receipt. She leads strategy, partnerships and donor relations, and makes sure every gift is traceable from dollar to delivery. She still answers the hard emails herself.",
   },
   {
     name: "Arjun Patel",

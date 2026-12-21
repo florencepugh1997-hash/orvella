@@ -26,6 +26,14 @@ function checkAdmin(password: string) {
   if (a.length !== b.length || !timingSafeEqual(a, b)) throw new Error("Wrong password.");
 }
 
+export const adminCountSubscribers = createServerFn({ method: "POST" })
+  .validator(z.object({ password: z.string() }))
+  .handler(async ({ data }) => {
+    checkAdmin(data.password);
+    const col = await newsletterSubscribers();
+    return { count: await col.countDocuments() };
+  });
+
 export const adminListMails = createServerFn({ method: "POST" })
   .validator(z.object({ password: z.string() }))
   .handler(async ({ data }) => {

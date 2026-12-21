@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  adminCountSubscribers,
   adminDeleteMail,
   adminListMails,
   adminUpdateMail,
@@ -170,10 +171,16 @@ function MailPage() {
   const [notice, setNotice] = useState("");
   const [sending, setSending] = useState(false);
   const [compose, setCompose] = useState<Compose | null>(null);
+  const [subscriberCount, setSubscriberCount] = useState<number | null>(null);
 
   const load = async (pw: string) => {
     try {
-      setMails(await adminListMails({ data: { password: pw } }));
+      const [list, subs] = await Promise.all([
+        adminListMails({ data: { password: pw } }),
+        adminCountSubscribers({ data: { password: pw } }),
+      ]);
+      setMails(list);
+      setSubscriberCount(subs.count);
       setError("");
       touchSession(pw);
     } catch (e) {
@@ -966,7 +973,7 @@ function MailPage() {
                     : "border-border hover:border-primary"
                 }`}
               >
-                All subscribers
+                All subscribers{subscriberCount !== null ? ` (${subscriberCount})` : ""}
               </button>
               <button
                 type="button"

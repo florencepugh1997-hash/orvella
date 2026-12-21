@@ -12,7 +12,7 @@ export const posts: Post[] = [
     slug: "what-your-money-actually-buys",
     title: "What your money actually buys",
     tag: "Transparency",
-    date: "March 2026",
+    date: "March 2021",
     excerpt:
       "A donation is a promise until someone shows you the receipt. Here is the receipt, item by item, at five different amounts.",
     paragraphs: [
@@ -39,7 +39,7 @@ export const posts: Post[] = [
     slug: "the-well-that-outlives-the-photograph",
     title: "The well that outlives the photograph",
     tag: "Clean Water",
-    date: "April 2026",
+    date: "December 2021",
     excerpt:
       "Drilling a borehole takes three days. Keeping it running takes a committee, a logbook and a fund for spare parts. This is why we refuse to drill without them.",
     paragraphs: [
@@ -64,7 +64,7 @@ export const posts: Post[] = [
     slug: "school-fees-are-only-half-the-problem",
     title: "School fees are only half the problem",
     tag: "Education",
-    date: "May 2026",
+    date: "August 2022",
     excerpt:
       "A child can win a scholarship and still stay home, because the uniform does not fit, the shoes have no sole and the bag has nothing in it. Here is the other half.",
     paragraphs: [
@@ -88,7 +88,7 @@ export const posts: Post[] = [
     slug: "marie-stevens-behind-the-progress-bar",
     title: "Marie Stevens: the campaign behind the progress bar",
     tag: "Campaign",
-    date: "June 2026",
+    date: "April 2023",
     excerpt:
       "A personal campaign next to programmatic causes is an odd thing to run. It is also the most honest thing on this site, and here is exactly how it works.",
     paragraphs: [
@@ -110,7 +110,7 @@ export const posts: Post[] = [
     slug: "how-we-verify-a-crypto-donation",
     title: "How we verify a crypto donation",
     tag: "Transparency",
-    date: "July 2026",
+    date: "January 2024",
     excerpt:
       "Trust is a word. Verification is a practice. Here is every check your transaction passes through before it counts as a donation.",
     paragraphs: [
@@ -133,7 +133,7 @@ export const posts: Post[] = [
     slug: "visiting-elders-fourteen-saturdays",
     title: "Visiting elders: what we learned from fourteen Saturdays",
     tag: "Elderly Care",
-    date: "August 2026",
+    date: "September 2024",
     excerpt:
       "The elderly care list began with one phone call from a retired teacher who had not left his house in a month. He is not an exception. He is a pattern.",
     paragraphs: [
@@ -155,7 +155,7 @@ export const posts: Post[] = [
     slug: "the-mothers-group-outlasts-the-delivery-kit",
     title: "The mother's group: peer support that outlasts the delivery kit",
     tag: "Mothers & Newborns",
-    date: "September 2026",
+    date: "May 2025",
     excerpt:
       "The delivery kit is the part donors photograph. The weekly group is the part that changes anything. Here is how both work and why the second is the point.",
     paragraphs: [
@@ -176,7 +176,7 @@ export const posts: Post[] = [
     slug: "consent-cameras-and-the-faces-on-this-site",
     title: "Consent, cameras and the faces on this site",
     tag: "Ethics",
-    date: "October 2026",
+    date: "December 2026",
     excerpt:
       "Every face on this site chose to be there, in writing. Here is the rule, the paperwork, and what we publish instead when a family says no.",
     paragraphs: [

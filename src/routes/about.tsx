@@ -13,12 +13,20 @@ export const Route = createFileRoute("/about")({
 
 const timeline = [
   {
-    year: "2023",
+    year: "2021",
     text: "A group of friends forms a WhatsApp group and pays the first term of school fees for eleven children. No office, no staff, no website yet, just a shared spreadsheet and a promise to send receipts.",
   },
   {
-    year: "2024",
+    year: "2022",
     text: "The first borehole is drilled with money from forty donors. A local committee is elected, trained and funded before the drilling truck leaves, and it keeps the pump running without us.",
+  },
+  {
+    year: "2023",
+    text: "The education fund grows to cover full-year fees, uniforms and school supplies for its first cohort, and Saturday bag-packing days begin.",
+  },
+  {
+    year: "2024",
+    text: "Elder care visits start on Saturdays and the mothers' groups begin meeting weekly in community halls.",
   },
   {
     year: "2025",
@@ -26,7 +34,7 @@ const timeline = [
   },
   {
     year: "2026",
-    text: "Eight causes are live, including a personal campaign for Marie Stevens. The newsletter goes out monthly, and the blog starts publishing receipts from the field.",
+    text: "Eight causes are live, including a personal campaign for Marie Stevens. The newsletter goes out monthly, and the blog publishes receipts from the field.",
   },
 ];
 
@@ -66,7 +74,7 @@ function AboutPage() {
             from hunger, and elders nobody visits.
           </p>
           <p>
-            We started in 2023 as a group of friends who kept meeting the same wall: organisations
+            We started in 2021 as a group of friends who kept meeting the same wall: organisations
             doing good work and generous people who wanted to help, never meeting. So we became the
             meeting point. No flagship office, no glossy annual report we wrote ourselves. Just a
             small team, local partners who know the families by name, and a promise to show
