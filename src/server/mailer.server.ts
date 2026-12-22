@@ -71,7 +71,11 @@ export async function sendMail({ to, subject, text, html, from }: MailInput) {
       }
       errorStatus = res.status;
       errorBody = await res.text().catch(() => "");
-      if (res.status === 429 && attempt < 3) {
+      if (
+        res.status === 429 &&
+        attempt < 3 &&
+        !errorBody.includes("daily_quota_exceeded")
+      ) {
         const retryAfter = Number(res.headers.get("retry-after"));
         const waitMs =
           Number.isFinite(retryAfter) && retryAfter > 0
