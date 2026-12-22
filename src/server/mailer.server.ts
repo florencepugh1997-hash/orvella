@@ -40,25 +40,52 @@ ${innerHtml}
 
 // Sends through Resend when RESEND_API_KEY is set. Without a key the message is
 // stored in the outbox collection instead, so nothing is silently lost.
+// Resend rate-limits on the free plan (2 requests/second, 100 emails/day), so
+// a 429 is retried a few times with backoff, and the provider's own message is
+// surfaced instead of a bare status code.
 export async function sendMail({ to, subject, text, html, from }: MailInput) {
   const key = process.env["RESEND_API_KEY"];
   let status: "sent" | "logged" = "logged";
   if (key) {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: from
-          ? `Orvella Cares <${from}>`
-          : (process.env["MAIL_FROM"] ?? "Orvella Cares <onboarding@resend.dev>"),
-        to,
-        subject,
-        text,
-        html,
-      }),
+    const payload = JSON.stringify({
+      from: from
+        ? `Orvella Cares <${from}>`
+        : (process.env["MAIL_FROM"] ?? "Orvella Cares <onboarding@resend.dev>"),
+      to,
+      subject,
+      text,
+      html,
     });
-    if (!res.ok) throw new Error(`Email provider responded ${res.status}`);
-    status = "sent";
+    let errorStatus = 0;
+    let errorBody = "";
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: payload,
+      });
+      if (res.ok) {
+        status = "sent";
+        errorStatus = 0;
+        break;
+      }
+      errorStatus = res.status;
+      errorBody = await res.text().catch(() => "");
+      if (res.status === 429 && attempt < 3) {
+        const retryAfter = Number(res.headers.get("retry-after"));
+        const waitMs =
+          Number.isFinite(retryAfter) && retryAfter > 0
+            ? retryAfter * 1000
+            : 1200 * 2 ** attempt;
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+        continue;
+      }
+      break;
+    }
+    if (errorStatus !== 0) {
+      const detail = errorBody ? `: ${errorBody.slice(0, 300)}` : "";
+      throw new Error(`Email provider responded ${errorStatus}${detail}`);
+    }
   } else {
     console.info(
       `[mail] RESEND_API_KEY not set, storing in outbox: "${subject}" to ${to.join(", ")}`,

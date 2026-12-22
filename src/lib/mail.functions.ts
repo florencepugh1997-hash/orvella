@@ -172,8 +172,10 @@ export const sendNewsletterEmail = createServerFn({ method: "POST" })
         .join(""),
     );
     const from = senderAddress(data.fromLocal);
-    for (const email of recipients) {
-      await sendMail({ to: [email], subject: data.subject, text: data.message, html, from });
+    for (let i = 0; i < recipients.length; i++) {
+      await sendMail({ to: [recipients[i]!], subject: data.subject, text: data.message, html, from });
+      // Space out sends to stay under Resend's 2 requests/second limit.
+      if (i < recipients.length - 1) await new Promise((r) => setTimeout(r, 650));
     }
     return { sent: recipients.length };
   });
