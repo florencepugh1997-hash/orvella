@@ -91,14 +91,14 @@ export const sampleReceipts = [
 
 // ── Photo gallery grid (transparency page) ───────────────────────────
 export const photoGallery = [
-  { src: "/education.JPG", caption: "Saturday bag packing, the week before term starts." },
-  { src: "/cleanwater.JPG", caption: "The pump after the drilling truck left." },
-  { src: "/hungerrelief.JPG", caption: "Food parcels stacked and ready for delivery." },
-  { src: "/mothersandnewborns.JPG", caption: "A young mother at her first checkup." },
+  { src: "/charity1.JPG", caption: "A moment from an Orvella Cares outreach." },
+  { src: "/charity2.JPG", caption: "Families and volunteers on a distribution day." },
+  { src: "/bagsfullofhope.JPG", caption: "School bags packed for the new term." },
+  { src: "/wellthatchangd.JPG", caption: "The new water point after the drilling truck left." },
+  { src: "/safestart.JPG", caption: "A young mother with her newborn at the clinic." },
   { src: "/eldercare.JPG", caption: "A volunteer on the Saturday elder round." },
-  { src: "/cancer.JPG", caption: "Ride to the clinic for a treatment day." },
+  { src: "/hungerrelief.JPG", caption: "Food parcels stacked and ready for delivery." },
   { src: "/childreninslums.JPG", caption: "Kids from the community centre we fund." },
-  { src: "/don2.JPG", caption: "From our field work." },
 ];
 
 // ── Stories (/stories): 6 editable story cards ───────────────────────
@@ -110,7 +110,7 @@ export const stories = [
     need: "School fees, uniform and books for a full year",
     cost: 60,
     causeId: "education",
-    image: "/education.JPG",
+    image: "/ama.JPG",
     story:
       "Ama is top of her class in reading. Last year the fees were two months late and she almost dropped out. One gift of $60 covers her fees, uniforms, shoes and a full school bag for the year — and she is already back in class.",
   },
@@ -121,7 +121,7 @@ export const stories = [
     need: "A week of food for his whole family",
     cost: 35,
     causeId: "hunger-relief",
-    image: "/hungerrelief.JPG",
+    image: "/kofi.JPG",
     story:
       "Kofi lives with his grandmother and three cousins. The parcel his family receives each month is rice, beans, oil, salt and porridge flour — enough for seven dinners and one less hungry night for a seven-year-old.",
   },
@@ -132,7 +132,7 @@ export const stories = [
     need: "Her village needs a clean water point",
     cost: 45,
     causeId: "clean-water",
-    image: "/cleanwater.JPG",
+    image: "/zainab.JPG",
     story:
       "Zainab used to walk with her mother to the river before dawn. Now the pump stands in the middle of the village and she walks to school instead. $45 buys 20 metres of drilling for the next community in line.",
   },
@@ -143,7 +143,7 @@ export const stories = [
     need: "Cancer treatment support for one month",
     cost: 120,
     causeId: "cancer-care",
-    image: "/cancer.JPG",
+    image: "/chidi.JPG",
     story:
       "Chidi's treatment means hours of travel and a hospital bill his family cannot cover alone. $120 covers a month of transport, medication top-ups and warm meals during his hospital stays.",
   },
@@ -154,7 +154,7 @@ export const stories = [
     need: "Safe delivery support for her first baby",
     cost: 40,
     causeId: "mothers-babies",
-    image: "/mothersandnewborns.JPG",
+    image: "/grace.JPG",
     story:
       "Grace is expecting her first baby and has no family nearby. $40 covers her antenatal checkups, a delivery kit and a bundle of blankets and soap for the baby — plus a place in the weekly mothers' group.",
   },
@@ -165,7 +165,7 @@ export const stories = [
     need: "A month of groceries and weekly visits",
     cost: 25,
     causeId: "elderly-care",
-    image: "/eldercare.JPG",
+    image: "/samuel.JPG",
     story:
       "Samuel lives alone in a one-room home and had not had a visitor in weeks. $25 covers a month of groceries and a weekly Saturday visit from a volunteer pair with tea and time.",
   },
@@ -186,7 +186,7 @@ export const impactRegions = [
   },
   {
     name: "Asia",
-    image: "/cleanwater.JPG",
+    image: "/charity1.JPG",
     countries: "Philippines · Indonesia · Vietnam · Cambodia",
     stats: {
       childrenHelped: "8,100",
@@ -197,7 +197,7 @@ export const impactRegions = [
   },
   {
     name: "India",
-    image: "/education.JPG",
+    image: "/charity2.JPG",
     countries: "Bihar · Uttar Pradesh · West Bengal · Tamil Nadu",
     stats: {
       childrenHelped: "15,200",
@@ -221,7 +221,7 @@ export const tenDollarTimeline = [
     step: "Day 1",
     title: "Your $10 arrives",
     text: "It joins the cause you picked, and a receipt is sent to your email.",
-    image: "/don2.JPG",
+    image: "/charity1.JPG",
   },
   {
     step: "Week 1",
@@ -233,7 +233,7 @@ export const tenDollarTimeline = [
     step: "Month 1",
     title: "It is packed and delivered",
     text: "Volunteers pack supplies and pay the supplier directly. Photos are taken with consent.",
-    image: "/don3.JPG",
+    image: "/charity2.JPG",
   },
   {
     step: "Month 3",
@@ -284,10 +284,6 @@ export const faqs = [
   {
     q: "How much of my donation goes to programs?",
     a: "85% goes directly to programs, 10% covers operations such as verification and transfer fees, and 5% supports fundraising and keeping the site running. The full breakdown is on our transparency page.",
-  },
-  {
-    q: "Why crypto only?",
-    a: "Crypto is our main rail because it is borderless, fast and verifiable on a public ledger. You can also give with a gift card, and card payments are rolling out through Cryptomus. Crypto donations are checked against the blockchain before they count.",
   },
   {
     q: "Can I cancel monthly donations?",

@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { MobileNav } from "@/components/MobileNav";
 
 export function PageHeader() {
   return (
@@ -22,6 +23,7 @@ export function PageHeader() {
           >
             Donate
           </Link>
+          <MobileNav />
         </div>
       </div>
     </header>

@@ -106,6 +106,7 @@ export function Faq() {
 const stories = [
   {
     causeId: "education",
+    image: "/bagsfullofhope.JPG",
     tag: "Education",
     title: "School bags full of hope",
     text: "Term started on a Monday. By Friday, every child on our list had a uniform, a bag and fees paid straight to the school.",
@@ -117,6 +118,7 @@ const stories = [
   },
   {
     causeId: "clean-water",
+    image: "/wellthatchangd.JPG",
     tag: "Clean Water",
     title: "The well that changed everything",
     text: "The village walked three hours a day for water it could not safely drink. Now the pump stands in the middle of the village and the walk is gone.",
@@ -128,6 +130,7 @@ const stories = [
   },
   {
     causeId: "mothers-babies",
+    image: "/safestart.JPG",
     tag: "Mothers & Newborns",
     title: "A safe start for little ones",
     text: "Sixteen young mothers, checkups, delivery kits and a group of women who have been exactly where they are. Fear gives way to a plan.",
@@ -165,7 +168,7 @@ export function ImpactStories() {
                 onClick={() => setOpen(i)}
                 className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl bg-card text-left shadow-sm ring-1 ring-border transition hover:shadow-md"
               >
-                <img src={cause.image} alt={cause.title} loading="lazy"
+                <img src={s.image} alt={cause.title} loading="lazy"
                   className="aspect-[16/10] w-full object-cover" />
                 <div className="flex flex-1 flex-col p-6">
                   <span className="self-start text-[11px] font-bold uppercase tracking-[0.15em] text-primary">{s.tag}</span>
@@ -184,7 +187,7 @@ export function ImpactStories() {
         <DialogContent className="max-w-2xl overflow-hidden rounded-2xl border-none bg-card p-0">
           {story && storyCause && (
             <div className="max-h-[85vh] overflow-y-auto">
-              <img src={storyCause.image} alt={storyCause.title} className="aspect-[16/8] w-full object-cover" />
+              <img src={story.image} alt={storyCause.title} className="aspect-[16/8] w-full object-cover" />
               <div className="p-8">
                 <span className="inline-block text-[11px] font-bold uppercase tracking-[0.15em] text-primary">{story.tag}</span>
                 <DialogTitle className="mt-3 font-display text-xl font-bold text-foreground">{story.title}</DialogTitle>

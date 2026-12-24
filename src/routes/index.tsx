@@ -17,6 +17,7 @@ import {
   TenDollarTimeline,
 } from "@/components/ExtraSections";
 import { orgJsonLd, pageMeta } from "@/lib/seo";
+import { MobileNav } from "@/components/MobileNav";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -46,21 +47,26 @@ function Index() {
       />
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <img src="/orvellalogo.png" alt="Orvella Cares" className="h-12 w-auto" />
-          <nav className="flex items-center gap-5 text-sm font-semibold">
-            <Link to="/about" className="hidden hover:text-primary sm:inline">About</Link>
-            <a href="#causes" className="hidden hover:text-primary sm:inline">Causes</a>
-            <Link to="/impact" className="hidden hover:text-primary lg:inline">Impact</Link>
-            <Link to="/stories" className="hidden hover:text-primary lg:inline">Stories</Link>
-            <Link to="/blog" className="hidden hover:text-primary lg:inline">Blog</Link>
-            <Link
-              to="/donate"
-              search={{}}
-              className="rounded-full bg-primary px-5 py-2.5 text-primary-foreground transition hover:bg-primary-deep"
-            >
-              Donate
-            </Link>
-          </nav>
+          <Link to="/">
+            <img src="/orvellalogo.png" alt="Orvella Cares" className="h-12 w-auto" />
+          </Link>
+          <div className="flex items-center gap-3">
+            <nav className="flex items-center gap-5 text-sm font-semibold">
+              <Link to="/about" className="hidden hover:text-primary sm:inline">About</Link>
+              <a href="#causes" className="hidden hover:text-primary sm:inline">Causes</a>
+              <Link to="/impact" className="hidden hover:text-primary lg:inline">Impact</Link>
+              <Link to="/stories" className="hidden hover:text-primary lg:inline">Stories</Link>
+              <Link to="/blog" className="hidden hover:text-primary lg:inline">Blog</Link>
+              <Link
+                to="/donate"
+                search={{}}
+                className="rounded-full bg-primary px-5 py-2.5 text-primary-foreground transition hover:bg-primary-deep"
+              >
+                Donate
+              </Link>
+            </nav>
+            <MobileNav />
+          </div>
         </div>
       </header>
 

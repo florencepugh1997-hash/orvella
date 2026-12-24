@@ -82,6 +82,6 @@ export const gallery: { src: string; alt: string }[] = [
   { src: "/don4.JPG", alt: "Photo from our outreach work" },
   { src: "/childreninslums.JPG", alt: "Children in the community we serve" },
   { src: "/cleanwater.JPG", alt: "A clean water point in a rural village" },
-  { src: "/education.JPG", alt: "Children learning in a classroom" },
-  { src: "/mothersandnewborns.JPG", alt: "A young mother with her newborn" },
+  { src: "/charity1.JPG", alt: "A moment from an Orvella Cares outreach" },
+  { src: "/charity2.JPG", alt: "Families and volunteers on a distribution day" },
 ];
