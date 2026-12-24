@@ -82,7 +82,7 @@ export function findCoin(id: string) {
   return coins.find((c) => c.id === id);
 }
 
-export type PaymentMethod = "crypto" | "giftcard";
+export type PaymentMethod = "crypto" | "giftcard" | "cryptomus";
 
 export const giftCardProviders: string[] = [
   "Amazon",

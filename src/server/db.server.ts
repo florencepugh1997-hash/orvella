@@ -28,6 +28,7 @@ export type Donation = {
   giftCardProvider?: string | undefined;
   giftCardCode?: string | undefined;
   giftCardImage?: string | undefined;
+  paymentUrl?: string | undefined;
   statusMessage?: string | undefined;
   createdAt: Date;
   updatedAt: Date;

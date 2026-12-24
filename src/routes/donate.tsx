@@ -10,6 +10,7 @@ import {
   checkDonation,
   createDonation,
   getCryptoPrices,
+  getPaymentAvailability,
   submitCryptoTx,
   type PublicDonation,
 } from "@/lib/donations.functions";
@@ -84,7 +85,12 @@ function Donate() {
   const [amount, setAmount] = useState(25);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [method, setMethod] = useState<"crypto" | "giftcard">("crypto");
+  const [method, setMethod] = useState<"crypto" | "giftcard" | "cryptomus">("crypto");
+  const availability = useQuery({
+    queryKey: ["payment-availability"],
+    queryFn: () => getPaymentAvailability(),
+  });
+  const cardReady = availability.data?.cryptomus ?? false;
   const [coinId, setCoinId] = useState<CoinId>("BTC");
   const [networkId, setNetworkId] = useState("bitcoin");
   const [giftProvider, setGiftProvider] = useState("");
@@ -105,7 +111,8 @@ function Donate() {
     /^\S+@\S+\.\S+$/.test(email.trim()) &&
     amount >= 1 &&
     amount <= 1_000_000 &&
-    (method === "crypto" || giftValid);
+    (method !== "giftcard" || giftValid) &&
+    (method !== "cryptomus" || cardReady);
 
   // Resume a donation from the URL (page refresh or a bookmark).
   useEffect(() => {
@@ -152,6 +159,17 @@ function Donate() {
         donorName={firstName}
         onUpdate={showDonation}
         onStartOver={startOver}
+      />
+    );
+  } else if (donation && donation.method === "cryptomus") {
+    body = (
+      <CryptomusPayStep
+        donation={donation}
+        donorName={firstName}
+        busy={busy}
+        error={error}
+        run={run}
+        onBack={startOver}
       />
     );
   } else if (donation) {
@@ -263,7 +281,7 @@ function Donate() {
         </fieldset>
         <div>
           <p className="text-sm font-semibold">Payment method</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          <div className="mt-2 grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => setMethod("crypto")}
@@ -286,7 +304,27 @@ function Donate() {
             >
               Gift card
             </button>
+            <button
+              type="button"
+              onClick={() => setMethod("cryptomus")}
+              disabled={!cardReady}
+              title={cardReady ? "Pay with a debit or credit card" : "Card payments are not set up yet"}
+              className={`rounded-lg border-2 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                method === "cryptomus"
+                  ? "border-primary bg-secondary text-primary"
+                  : "border-border hover:border-primary"
+              }`}
+            >
+              Card
+            </button>
           </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {method === "cryptomus"
+              ? "Pay securely with a debit or credit card through Cryptomus."
+              : cardReady
+                ? "Crypto, gift card, or card — pick whichever is easiest for you."
+                : "Card payments are being set up right now. Crypto and gift cards work today."}
+          </p>
         </div>
         {method === "crypto" ? (
           <CoinPicker
@@ -297,7 +335,7 @@ function Donate() {
               setNetworkId(n);
             }}
           />
-        ) : (
+        ) : method === "giftcard" ? (
           <GiftCardPicker
             provider={giftProvider}
             onProvider={(p) => {
@@ -313,14 +351,16 @@ function Donate() {
             error={giftImageError}
             onError={setGiftImageError}
           />
-        )}
+        ) : null}
         {error && <p className="text-sm text-destructive">{error}</p>}
         <button type="submit" disabled={busy || !formValid} className={primaryBtn}>
           {busy
             ? "One moment…"
             : method === "giftcard"
               ? `Submit gift card for $${amount}`
-              : `Continue and donate $${amount}`}
+              : method === "cryptomus"
+                ? `Continue to card payment of $${amount}`
+                : `Continue and donate $${amount}`}
         </button>
       </form>
     );
@@ -672,6 +712,65 @@ function PayStep({
         {busy ? "Checking the blockchain…" : "I've paid"}
       </button>
     </form>
+  );
+}
+
+function CryptomusPayStep({
+  donation,
+  donorName,
+  busy,
+  error,
+  run,
+  onBack,
+}: {
+  donation: PublicDonation;
+  donorName: string;
+  busy: boolean;
+  error: string;
+  run: (fn: () => Promise<PublicDonation | void>) => Promise<void>;
+  onBack: () => void;
+}) {
+  const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
+    donation.pledgedUsd,
+  );
+  return (
+    <div className="space-y-5">
+      <button type="button" onClick={onBack} className="text-sm font-semibold text-primary">
+        ← Change details
+      </button>
+      <div>
+        <h2 className="font-display text-xl font-bold text-primary-deep">
+          {donorName ? `Thanks, ${donorName}. ` : ""}Pay {amount} by card
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          You will be taken to Cryptomus, our secure payment partner, to pay with a debit or credit
+          card. Crypto is accepted there too. After paying you come back here automatically and we
+          confirm your donation.
+        </p>
+      </div>
+      {donation.paymentUrl && (
+        <a
+          href={donation.paymentUrl}
+          className={`${primaryBtn} block text-center`}
+          rel="noreferrer"
+        >
+          Continue to secure payment
+        </a>
+      )}
+      {(error || donation.message) && (
+        <p className="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {error || donation.message}
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => void run(() => checkDonation({ data: { id: donation.id } }))}
+        className="w-full rounded-full border border-border py-4 font-semibold text-foreground transition hover:border-foreground disabled:opacity-60"
+      >
+        {busy ? "Checking…" : "I've completed the payment"}
+      </button>
+    </div>
   );
 }
 

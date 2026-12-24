@@ -18,6 +18,7 @@ import { Route as MailRouteImport } from './routes/mail'
 import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TransparencyRouteImport } from './routes/transparency'
+import { Route as ApiCryptomusCallbackRouteImport } from './routes/api.cryptomus-callback'
 import { Route as ApiMailInRouteImport } from './routes/api.mail-in'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogPostIdRouteImport } from './routes/blog.$postId'
@@ -67,6 +68,11 @@ const TransparencyRoute = TransparencyRouteImport.update({
   path: '/transparency',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCryptomusCallbackRoute = ApiCryptomusCallbackRouteImport.update({
+  id: '/api/cryptomus-callback',
+  path: '/api/cryptomus-callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMailInRoute = ApiMailInRouteImport.update({
   id: '/api/mail-in',
   path: '/api/mail-in',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/newsletter': typeof NewsletterRoute
   '/team': typeof TeamRoute
   '/transparency': typeof TransparencyRoute
+  '/api/cryptomus-callback': typeof ApiCryptomusCallbackRoute
   '/api/mail-in': typeof ApiMailInRoute
   '/blog/$postId': typeof BlogPostIdRoute
   '/blog/': typeof BlogIndexRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/newsletter': typeof NewsletterRoute
   '/team': typeof TeamRoute
   '/transparency': typeof TransparencyRoute
+  '/api/cryptomus-callback': typeof ApiCryptomusCallbackRoute
   '/api/mail-in': typeof ApiMailInRoute
   '/blog/$postId': typeof BlogPostIdRoute
   '/blog': typeof BlogIndexRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/newsletter': typeof NewsletterRoute
   '/team': typeof TeamRoute
   '/transparency': typeof TransparencyRoute
+  '/api/cryptomus-callback': typeof ApiCryptomusCallbackRoute
   '/api/mail-in': typeof ApiMailInRoute
   '/blog/$postId': typeof BlogPostIdRoute
   '/blog/': typeof BlogIndexRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/newsletter'
     | '/team'
     | '/transparency'
+    | '/api/cryptomus-callback'
     | '/api/mail-in'
     | '/blog/$postId'
     | '/blog/'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/newsletter'
     | '/team'
     | '/transparency'
+    | '/api/cryptomus-callback'
     | '/api/mail-in'
     | '/blog/$postId'
     | '/blog'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/newsletter'
     | '/team'
     | '/transparency'
+    | '/api/cryptomus-callback'
     | '/api/mail-in'
     | '/blog/$postId'
     | '/blog/'
@@ -179,6 +191,7 @@ export interface RootRouteChildren {
   NewsletterRoute: typeof NewsletterRoute
   TeamRoute: typeof TeamRoute
   TransparencyRoute: typeof TransparencyRoute
+  ApiCryptomusCallbackRoute: typeof ApiCryptomusCallbackRoute
   ApiMailInRoute: typeof ApiMailInRoute
 }
 
@@ -247,6 +260,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TransparencyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cryptomus-callback': {
+      id: '/api/cryptomus-callback'
+      path: '/api/cryptomus-callback'
+      fullPath: '/api/cryptomus-callback'
+      preLoaderRoute: typeof ApiCryptomusCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mail-in': {
       id: '/api/mail-in'
       path: '/api/mail-in'
@@ -293,6 +313,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewsletterRoute: NewsletterRoute,
   TeamRoute: TeamRoute,
   TransparencyRoute: TransparencyRoute,
+  ApiCryptomusCallbackRoute: ApiCryptomusCallbackRoute,
   ApiMailInRoute: ApiMailInRoute,
 }
 export const routeTree = rootRouteImport

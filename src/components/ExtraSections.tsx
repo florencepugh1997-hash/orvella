@@ -96,7 +96,7 @@ const faqs = [
   ],
   [
     "What payment methods can I use?",
-    "Crypto or gift card. Bitcoin, Ethereum, USDC, Solana, XRP, BNB and Litecoin are all accepted, and every transaction is checked against the blockchain before it counts. Gift cards work too: pick the provider, enter the card code or upload a photo of the card, and our team verifies it before your donation is confirmed.",
+    "Crypto, gift card, or card. Bitcoin, Ethereum, USDC, Solana, XRP, BNB and Litecoin are all accepted, and every transaction is checked against the blockchain before it counts. Gift cards work too: pick the provider, enter the card code or upload a photo of the card, and our team verifies it before your donation is confirmed. Prefer a debit or credit card? Card payments go through Cryptomus, our secure payment partner.",
   ],
   [
     "How do I know my donation was received?",

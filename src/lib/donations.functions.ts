@@ -5,41 +5,27 @@ import { z } from "zod";
 import { ObjectId, MongoServerError } from "mongodb";
 import { timingSafeEqual } from "node:crypto";
 import { causes } from "@/lib/causes";
-import { findCoin, type CoinId, type NetworkId } from "@/lib/payment-config";
+import { findCoin, type NetworkId } from "@/lib/payment-config";
 import { donations, type Donation, type DonationStatus } from "@/server/db.server";
-import { brandedEmail, escapeHtml, sendMail } from "@/server/mailer.server";
+import { siteUrl } from "@/server/mailer.server";
+import {
+  cryptomusCreatePayment,
+  cryptomusEnabled,
+  cryptomusPaymentInfo,
+} from "@/server/cryptomus.server";
+import {
+  applyCryptomusPayment,
+  sendThankYou,
+  toPublic,
+  updateDonation as update,
+  type PublicDonation,
+} from "@/server/donations.server";
 import { usdPrices, verifyCryptoTx } from "@/server/verify-crypto.server";
+
+export type { PublicDonation };
 
 // ── shared helpers ────────────────────────────────────────────────────
 const idSchema = z.string().regex(/^[0-9a-f]{24}$/i, "Invalid donation id");
-
-export type PublicDonation = {
-  id: string;
-  status: DonationStatus;
-  method: Donation["method"];
-  pledgedUsd: number;
-  receivedUsd?: number | undefined;
-  coin?: CoinId | undefined;
-  network?: NetworkId | undefined;
-  cryptoAmount?: number | undefined;
-  giftCardProvider?: string | undefined;
-  message?: string | undefined;
-};
-
-function toPublic(d: Donation): PublicDonation {
-  return {
-    id: d._id.toHexString(),
-    status: d.status,
-    method: d.method,
-    pledgedUsd: d.pledgedUsd,
-    receivedUsd: d.receivedUsd,
-    coin: d.coin,
-    network: d.network,
-    cryptoAmount: d.cryptoAmount,
-    giftCardProvider: d.giftCardProvider,
-    message: d.statusMessage,
-  };
-}
 
 async function load(id: string) {
   const col = await donations();
@@ -48,61 +34,17 @@ async function load(id: string) {
   return { col, d };
 }
 
-async function update(id: ObjectId, set: Partial<Donation>) {
-  const col = await donations();
-  const d = await col.findOneAndUpdate(
-    { _id: id },
-    { $set: { ...set, updatedAt: new Date() } },
-    { returnDocument: "after" },
-  );
-  return toPublic(d!);
-}
-
 /** Accepts a raw hash or a pasted explorer link, and normalises case where the chain allows it. */
 function cleanTxHash(input: string, network: NetworkId) {
   const raw = input.trim().split(/[/?#]/).filter(Boolean).at(-1) ?? "";
   return network === "solana" ? raw : raw.toLowerCase();
 }
 
-function causeTitle(id: string) {
-  return causes.find((c) => c.id === id)?.title ?? id;
-}
-
-async function sendThankYou(d: Donation, usd: number) {
-  const title = causeTitle(d.causeId);
-  const first = d.donorName.split(" ")[0] ?? d.donorName;
-  const text = [
-    `Hi ${first},`,
-    "",
-    `Thank you for your donation to Orvella Cares. We received $${usd.toLocaleString(undefined, { maximumFractionDigits: 2 })} for ${title}.`,
-    "",
-    "That money goes straight to the cause you picked, and we will share how it was used in the next update.",
-    "Your gift means the world.",
-    "",
-    "With gratitude,",
-    "The Orvella Cares team",
-  ].join("\n");
-  const amount = `$${usd.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
-  const html = brandedEmail(`
-    <p style="margin:0 0 16px;font-size:20px;font-weight:bold;">Thank you, ${escapeHtml(first)}.</p>
-    <p style="margin:0 0 16px;">We received <strong>${escapeHtml(amount)}</strong> for ${escapeHtml(title)}.</p>
-    <p style="margin:0 0 16px;">That money goes straight to the cause you picked, and we will share how it was used in the next update.</p>
-    <p style="margin:0 0 16px;">Your gift means the world.</p>
-    <p style="margin:0;">With gratitude,<br />The Orvella Cares team</p>
-  `);
-  try {
-    await sendMail({
-      to: [d.email],
-      subject: `Thank you, ${first}: your gift to ${title}`,
-      text,
-      html,
-    });
-  } catch (e) {
-    console.error("thank-you email failed", e);
-  }
-}
-
 // ── public config ─────────────────────────────────────────────────────
+export const getPaymentAvailability = createServerFn({ method: "GET" }).handler(async () => ({
+  cryptomus: cryptomusEnabled(),
+}));
+
 export const getCryptoPrices = createServerFn({ method: "GET" }).handler(async () => {
   try {
     return await usdPrices();
@@ -120,7 +62,7 @@ export const createDonation = createServerFn({ method: "POST" })
       email: z.string().trim().email().max(200),
       causeId: z.string().refine((id) => causes.some((c) => c.id === id), "Unknown cause"),
       amount: z.number().min(1).max(1_000_000),
-      method: z.enum(["crypto", "giftcard"]).optional(),
+      method: z.enum(["crypto", "giftcard", "cryptomus"]).optional(),
       coin: z.string().optional(),
       network: z.string().optional(),
       giftCardProvider: z.string().trim().min(1).max(80).optional(),
@@ -131,6 +73,42 @@ export const createDonation = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const col = await donations();
     const now = new Date();
+
+    if (data.method === "cryptomus") {
+      if (!cryptomusEnabled())
+        throw new Error("Card payments are not set up yet. Please use crypto or a gift card.");
+      const doc: Omit<Donation, "_id"> = {
+        donorName: data.donorName,
+        email: data.email.toLowerCase(),
+        causeId: data.causeId,
+        pledgedUsd: data.amount,
+        method: "cryptomus",
+        status: "pending",
+        createdAt: now,
+        updatedAt: now,
+      };
+      const { insertedId } = await col.insertOne(doc as Donation);
+      const base = siteUrl();
+      const id = insertedId.toHexString();
+      try {
+        const payment = await cryptomusCreatePayment({
+          amount: data.amount.toFixed(2),
+          currency: "USD",
+          orderId: id,
+          returnUrl: `${base}/donate?cause=${encodeURIComponent(data.causeId)}&donation=${id}`,
+          callbackUrl: `${base}/api/cryptomus-callback`,
+        });
+        const updated = await col.findOneAndUpdate(
+          { _id: insertedId },
+          { $set: { providerRef: payment.uuid, paymentUrl: payment.url, updatedAt: new Date() } },
+          { returnDocument: "after" },
+        );
+        return toPublic(updated!);
+      } catch (e) {
+        await col.deleteOne({ _id: insertedId });
+        throw e instanceof Error ? e : new Error("Could not start the card payment.");
+      }
+    }
 
     if (data.method === "giftcard") {
       const provider = data.giftCardProvider?.trim();
@@ -260,6 +238,15 @@ export const checkDonation = createServerFn({ method: "POST" })
     if (d.status === "confirmed" || d.status === "failed") return toPublic(d);
     if (d.method === "crypto" && d.txHash && d.status === "awaiting_confirmation")
       return verifyAndSave(d, d.txHash);
+    if (d.method === "cryptomus" && d.providerRef) {
+      try {
+        const info = await cryptomusPaymentInfo(d.providerRef);
+        const usd = info.amount ? Number(info.amount) : undefined;
+        if (info.status) return applyCryptomusPayment(d, info.status, usd);
+      } catch (e) {
+        console.error("cryptomus status check failed", e);
+      }
+    }
     return toPublic(d);
   });
 
