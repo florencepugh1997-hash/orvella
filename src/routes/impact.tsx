@@ -43,7 +43,7 @@ function ImpactPage() {
                   loading="lazy"
                   width={1472}
                   height={1104}
-                  className="h-48 w-full object-cover md:h-full"
+                  className="h-auto w-full"
                 />
                 <div className="p-6 sm:p-8">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">

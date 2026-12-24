@@ -118,7 +118,7 @@ function TransparencyPage() {
                   loading="lazy"
                   width={1472}
                   height={1104}
-                  className="aspect-[16/10] w-full object-cover"
+                  className="h-auto w-full"
                 />
                 <div className="flex flex-1 flex-col p-6">
                   <div className="flex items-baseline justify-between gap-2">
@@ -162,7 +162,7 @@ function TransparencyPage() {
                   loading="lazy"
                   width={1472}
                   height={1104}
-                  className="aspect-[4/3] w-full object-cover"
+                  className="h-auto w-full"
                 />
                 <figcaption className="p-4 text-xs leading-relaxed text-muted-foreground">
                   {g.caption}
@@ -196,7 +196,7 @@ function TransparencyPage() {
                   loading="lazy"
                   width={1472}
                   height={1104}
-                  className="aspect-[4/3] w-full object-cover"
+                  className="h-auto w-full"
                 />
                 <div className="p-5">
                   <h3 className="font-display text-lg font-bold text-primary-deep">{m.name}</h3>

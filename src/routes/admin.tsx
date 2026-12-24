@@ -270,7 +270,7 @@ function Admin() {
                               <img
                                 src={r.giftCardImage}
                                 alt="Gift card"
-                                className="h-16 rounded border border-border object-cover"
+                                className="h-24 rounded border border-border object-contain"
                               />
                               <span className="mt-1 block text-xs font-semibold text-primary underline">
                                 Open photo

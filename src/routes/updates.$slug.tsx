@@ -59,7 +59,7 @@ function UpdatePage() {
           alt={u.title}
           width={1472}
           height={1104}
-          className="mt-6 aspect-[16/9] w-full rounded-2xl object-cover shadow-sm ring-1 ring-border"
+          className="mt-6 h-auto w-full rounded-2xl shadow-sm ring-1 ring-border"
         />
         <div className="mt-8 space-y-5 text-base leading-relaxed text-muted-foreground">
           {u.body.map((p, i) => (

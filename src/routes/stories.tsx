@@ -40,7 +40,7 @@ function StoriesPage() {
                 loading="lazy"
                 width={1472}
                 height={1104}
-                className="aspect-[16/10] w-full object-cover"
+                className="h-auto w-full"
               />
               <div className="flex flex-1 flex-col p-6">
                 <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-primary">

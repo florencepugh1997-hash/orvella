@@ -117,7 +117,7 @@ function Index() {
               fetchPriority="high"
               width={1472}
               height={1104}
-              className="relative aspect-[4/3] w-full rounded-2xl object-cover shadow-sm ring-1 ring-border"
+              className="relative h-auto w-full rounded-2xl shadow-sm ring-1 ring-border"
             />
           </div>
         </div>
@@ -184,7 +184,7 @@ function Index() {
                   loading="lazy"
                   width={1472}
                   height={1104}
-                  className="aspect-[4/3] w-full object-cover"
+                  className="h-auto w-full"
                 />
                 <div className="flex flex-1 flex-col p-4 sm:p-6">
                   <h3 className="font-display text-base font-bold text-foreground sm:text-xl">

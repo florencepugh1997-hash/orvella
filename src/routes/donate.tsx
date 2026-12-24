@@ -391,7 +391,7 @@ function Donate() {
           <img
             src={selected.image}
             alt={selected.title}
-            className="aspect-[4/3] w-full object-cover"
+            className="h-auto w-full"
           />
           <div className="p-8">
             <p className="text-sm font-semibold text-primary">You are supporting</p>
@@ -563,7 +563,7 @@ function GiftCardPicker({
             <img
               src={image}
               alt="Gift card"
-              className="h-24 rounded-lg border border-border object-cover"
+              className="max-h-40 w-auto rounded-lg border border-border object-contain"
             />
             <button
               type="button"

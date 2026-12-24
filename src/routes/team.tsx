@@ -79,7 +79,7 @@ function TeamPage() {
                   loading="lazy"
                   width={1472}
                   height={1104}
-                  className="aspect-[4/3] w-full object-cover"
+                  className="h-auto w-full"
                 />
                 <div className="p-6">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
