@@ -3,18 +3,16 @@ import { useState, type FormEvent } from "react";
 import { Loader2, Mail } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { subscribeNewsletter } from "@/lib/newsletter.functions";
+import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/newsletter")({
-  head: () => ({
-    meta: [
-      { title: "Newsletter: Orvella Cares" },
-      {
-        name: "description",
-        content:
-          "Join the Orvella Cares newsletter. Monthly updates on what your gifts bought, the communities they reached, and the stories behind the numbers.",
-      },
-    ],
-  }),
+  head: () =>
+    pageMeta({
+      title: "Newsletter: Get a Photo of What Your Gift Did | Orvella Cares",
+      description:
+        "Join the Orvella Cares update list. Once a month: what your gift bought, the communities it reached, and the photo proof behind the numbers.",
+      path: "/newsletter",
+    }),
   component: NewsletterPage,
 });
 
@@ -41,13 +39,14 @@ function NewsletterPage() {
       <main className="mx-auto max-w-3xl px-6 py-16">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Newsletter</p>
         <h1 className="mt-3 font-display text-3xl font-bold text-foreground">
-          Stay close to the change
+          Get a photo of what your gift did
         </h1>
 
         <div className="mt-8 space-y-6">
           <p className="text-lg text-muted-foreground">
-            Every month we send one short email about what your money did, who it reached, and what
-            it changed. No campaigns, no guilt, no daily nudges. Just real updates from the ground.
+            Join our update list: every month we send one short email about what your money did, who
+            it reached, and what it changed. No campaigns, no guilt, no daily nudges. Just real
+            updates and photo proof from the ground.
           </p>
 
           <div className="rounded-2xl bg-card p-8 shadow-sm ring-1 ring-border">

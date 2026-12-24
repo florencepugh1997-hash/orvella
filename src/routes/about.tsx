@@ -1,13 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
+import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About: Orvella Cares" },
-      { name: "description", content: "The story, mission and people behind Orvella Cares." },
-    ],
-  }),
+  head: () =>
+    pageMeta({
+      title: "About: The Organization Behind Orvella Cares",
+      description:
+        "Orvella Cares is a nonprofit fighting for children, patients, families and elders. Read our story, values and how we show receipts.",
+      path: "/about",
+    }),
   component: AboutPage,
 });
 

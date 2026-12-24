@@ -1,18 +1,25 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { posts } from "@/lib/blog";
+import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/blog/$postId")({
   loader: ({ params }) => posts.find((p) => p.slug === params.postId) ?? null,
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: loaderData ? `${loaderData.title}: Orvella Cares` : "Orvella Cares" },
-      {
-        name: "description",
-        content: loaderData?.excerpt ?? "Orvella Cares blog",
-      },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    if (!loaderData) {
+      return pageMeta({
+        title: "Post not found: Orvella Cares",
+        description: "Long reads from Orvella Cares.",
+        path: "/blog",
+      });
+    }
+    return pageMeta({
+      title: `${loaderData.title}: Orvella Cares`,
+      description: loaderData.excerpt,
+      path: `/blog/${loaderData.slug}`,
+      type: "article",
+    });
+  },
   component: PostPage,
 });
 

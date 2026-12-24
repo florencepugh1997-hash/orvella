@@ -1,17 +1,24 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Earth, HandHeart, Heart, Loader2, Mail, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { ChevronDown, Earth, HandHeart, Heart, Loader2, Mail, Play, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { causes, gallery } from "@/lib/causes";
+import {
+  appealVideo,
+  faqs as siteFaqs,
+  impactStats,
+  recentSupporters,
+  tenDollarTimeline,
+} from "@/lib/site-content";
 import { CONTACT_INBOX, submitContact } from "@/lib/contact.functions";
 import { subscribeNewsletter } from "@/lib/newsletter.functions";
 
 export function ImpactStats() {
   const items = [
-    { icon: HandHeart, value: "$87.2M", label: "raised so far" },
-    { icon: Users, value: "18", label: "generous donors" },
-    { icon: Sparkles, value: String(causes.length), label: "causes supported" },
-    { icon: ShieldCheck, value: "100%", label: "goes to the cause" },
+    { icon: HandHeart, value: impactStats.raisedThisYear, label: impactStats.raisedLabel },
+    { icon: Users, value: impactStats.donorsThisYear, label: impactStats.donorsLabel },
+    { icon: Sparkles, value: impactStats.causesSupported, label: impactStats.causesLabel },
+    { icon: ShieldCheck, value: impactStats.percentToCause, label: impactStats.percentLabel },
   ];
   return (
     <div className="mt-10 grid grid-cols-2 gap-8 md:grid-cols-4">
@@ -77,33 +84,6 @@ export function Testimonials() {
   );
 }
 
-const faqs = [
-  [
-    "Where does my money go?",
-    "Straight to the cause you pick. We pay schools, clinics, drillers and food suppliers directly, so the money lands on goods and services rather than on overhead. The site does not take a percentage of your gift, and the volunteers on the ground work for a small stipend that comes out of the campaign budget, not out of your donation. When a campaign closes, we publish what was raised and what it bought, down to the last receipt.",
-  ],
-  [
-    "Can I choose which cause to support?",
-    "Yes. Every card on the home page has its own Donate button, and the donation page lets you switch causes at any point before you pay. If you change your mind mid-way, simply start a new donation and pick a different cause. Nothing is locked in until you confirm the payment, and every cause page shows the full story of where the money is going.",
-  ],
-  [
-    "Will my name appear on the leaderboard?",
-    "Only if you make the top 10 by total amount given. The leaderboard shows your name and your total, and nothing else: no email, no address, no payment details and no cause breakdown unless the cause itself is public. Your email is used only to add up your donations and to send the updates you ask for, and it never appears anywhere on the site.",
-  ],
-  [
-    "Can I donate more than once?",
-    "Of course, and most people do. All donations made with the same email add up toward your total on the leaderboard, so regular giving counts as one story instead of many small ones. There is no minimum and no maximum beyond what the payment provider allows, and you can give to different causes in the same month if you want.",
-  ],
-  [
-    "What payment methods can I use?",
-    "Crypto, gift card, or card. Bitcoin, Ethereum, USDC, Solana, XRP, BNB and Litecoin are all accepted, and every transaction is checked against the blockchain before it counts. Gift cards work too: pick the provider, enter the card code or upload a photo of the card, and our team verifies it before your donation is confirmed. Prefer a debit or credit card? Card payments go through Cryptomus, our secure payment partner.",
-  ],
-  [
-    "How do I know my donation was received?",
-    "Right after you paste your transaction hash, the donation page shows a live status for your gift: seen on the blockchain, confirming, or confirmed. The page checks again on its own every few seconds, so you can leave it open while the network finishes. You can also bookmark that page and come back to it any time, and the newsletter carries the monthly summary of what every cause raised.",
-  ],
-];
-
 export function Faq() {
   return (
     <section id="faq" className="pb-24">
@@ -111,7 +91,7 @@ export function Faq() {
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Questions</p>
         <h2 className="mt-3 font-display text-3xl font-bold text-foreground">Common questions</h2>
         <div className="mt-10 space-y-3">
-          {faqs.map(([q, a]) => (
+          {siteFaqs.map(({ q, a }) => (
             <details key={q} className="group rounded-lg bg-card p-6 shadow-sm ring-1 ring-border">
               <summary className="cursor-pointer list-none font-semibold text-foreground">{q}</summary>
               <p className="mt-3 text-muted-foreground">{a}</p>
@@ -591,9 +571,12 @@ export function Newsletter() {
       <div className="mx-auto max-w-3xl px-6">
         <div className="rounded-2xl border border-border bg-accent p-10 text-center md:p-14">
           <Mail className="mx-auto h-8 w-8 text-primary" />
-          <h2 className="mt-4 font-display text-2xl font-bold text-foreground">Stay close to the change</h2>
+          <h2 className="mt-4 font-display text-2xl font-bold text-foreground">
+            Get a photo of what your gift did
+          </h2>
           <p className="mx-auto mt-3 max-w-md text-muted-foreground">
-            Once a month we send one short email about what your money did. No campaigns, no guilt, no daily nudges.
+            Join our update list to see the photo proof of your gift. Once a month, one short email.
+            No campaigns, no guilt, no daily nudges.
           </p>
           <button
             type="button"
@@ -643,6 +626,131 @@ export function Newsletter() {
             <p className="mt-3 text-sm font-semibold text-destructive">Something went wrong. Please try again.</p>
           )}
         </div>
+      </div>
+    </section>
+  );
+}
+
+export function RecentSupporters() {
+  const items = [...recentSupporters, ...recentSupporters];
+  return (
+    <section className="border-y border-border bg-card py-10">
+      <div className="mx-auto max-w-6xl px-6">
+        <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-primary">
+          Recent supporters
+        </p>
+        <p className="mt-2 text-center text-sm text-muted-foreground">
+          Real gifts from people like you, updated as donations confirm.
+        </p>
+        <div className="relative mt-6 overflow-hidden">
+          <div className="ticker-track flex w-max gap-3">
+            {items.map((s, i) => (
+              <div
+                key={`${s.name}-${s.cause}-${i}`}
+                className="flex shrink-0 items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm"
+              >
+                <span className="h-2 w-2 rounded-full bg-primary" />
+                <span className="font-semibold text-foreground">{s.name}</span>
+                <span className="text-muted-foreground">· {s.place}</span>
+                <span className="font-semibold text-primary">{s.amount}</span>
+                <span className="text-muted-foreground">to {s.cause}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function AppealVideo() {
+  const { title, description, embedUrl, mp4Url } = appealVideo;
+  return (
+    <section className="border-b border-border bg-secondary py-20">
+      <div className="mx-auto max-w-4xl px-6">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Video</p>
+        <h2 className="mt-3 font-display text-3xl font-bold text-foreground">{title}</h2>
+        <p className="mt-3 max-w-2xl text-muted-foreground">{description}</p>
+        <div className="mt-8 overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border">
+          {embedUrl ? (
+            <div className="aspect-video w-full">
+              <iframe
+                src={embedUrl}
+                title={title}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="h-full w-full"
+              />
+            </div>
+          ) : mp4Url ? (
+            <video controls preload="metadata" className="aspect-video w-full bg-black">
+              <source src={mp4Url} type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+          ) : (
+            <div className="grid aspect-video w-full place-items-center bg-primary-deep/90 text-center text-primary-foreground">
+              <div className="max-w-sm px-6">
+                <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-primary">
+                  <Play className="h-7 w-7 fill-primary-foreground" />
+                </span>
+                <p className="mt-4 font-display text-xl font-bold">Our 60-second appeal is coming soon</p>
+                <p className="mt-2 text-sm opacity-80">
+                  We are editing the film from the field. Check back shortly.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Captions: every video is captioned, and a transcript is available on request at
+          hello@orvellacares.org.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+export function TenDollarTimeline() {
+  return (
+    <section className="py-24">
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Your impact</p>
+          <h2 className="mt-3 font-display text-3xl font-bold text-foreground">
+            What your $10 did
+          </h2>
+          <p className="mt-4 text-muted-foreground">
+            Follow a ten-dollar gift from the moment it arrives to the photo proof that comes back to
+            you.
+          </p>
+        </div>
+        <ol className="mt-12 grid gap-6 md:grid-cols-4">
+          {tenDollarTimeline.map((step, i) => (
+            <li
+              key={step.step}
+              className="flex flex-col overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border"
+            >
+              <img
+                src={step.image}
+                alt={step.title}
+                loading="lazy"
+                width={1472}
+                height={1104}
+                className="aspect-[4/3] w-full object-cover"
+              />
+              <div className="flex flex-1 flex-col p-6">
+                <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-primary">
+                  {String(i + 1).padStart(2, "0")} · {step.step}
+                </span>
+                <h3 className="mt-2 font-display text-lg font-bold text-foreground">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm text-muted-foreground">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

@@ -6,6 +6,9 @@ import { ArrowLeft, Check, Copy, Heart, Loader2, XCircle } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { causes } from "@/lib/causes";
 import { coins, findCoin, giftCardProviders, type CoinId } from "@/lib/payment-config";
+import { org } from "@/lib/site-content";
+import { pageMeta } from "@/lib/seo";
+import { ShareButtons } from "@/components/ShareButtons";
 import {
   checkDonation,
   createDonation,
@@ -16,17 +19,17 @@ import {
 } from "@/lib/donations.functions";
 
 export const Route = createFileRoute("/donate")({
-  validateSearch: z.object({ cause: z.string().optional(), donation: z.string().optional() }),
-  head: () => ({
-    meta: [
-      { title: "Donate: Orvella Cares" },
-      { name: "description", content: "Make a crypto or gift card donation to an Orvella Cares cause." },
-      { property: "og:title", content: "Donate: Orvella Cares" },
-      { property: "og:description", content: "Make a crypto or gift card donation to an Orvella Cares cause." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+  validateSearch: z.object({
+    cause: z.string().optional(),
+    donation: z.string().optional(),
+    amount: z.coerce.number().optional(),
   }),
+  head: () =>
+    pageMeta({
+      title: "Donate: Orvella Cares",
+      description: "Make a crypto or gift card donation to an Orvella Cares cause and see exactly what your gift bought.",
+      path: "/donate",
+    }),
   component: Donate,
 });
 
@@ -78,11 +81,18 @@ function Steps({ current }: { current: number }) {
 }
 
 function Donate() {
-  const { cause, donation: donationParam } = Route.useSearch();
+  const { cause, donation: donationParam, amount: amountParam } = Route.useSearch();
   const navigate = Route.useNavigate();
   const selected = causes.find((c) => c.id === cause) ?? causes[0]!;
 
-  const [amount, setAmount] = useState(25);
+  const [amount, setAmount] = useState(() =>
+    typeof amountParam === "number" &&
+    Number.isFinite(amountParam) &&
+    amountParam >= 1 &&
+    amountParam <= 1_000_000
+      ? amountParam
+      : 25,
+  );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [method, setMethod] = useState<"crypto" | "giftcard" | "cryptomus">("crypto");
@@ -259,7 +269,7 @@ function Donate() {
         <fieldset className="rounded-lg border border-border p-5">
           <legend className="px-2 text-sm font-semibold">Who is giving</legend>
           <label className="block text-sm font-semibold">
-            Your name (shown if you make the Top 10)
+            Your name
             <input
               required
               maxLength={80}
@@ -829,6 +839,15 @@ function StatusView({
             : ""}{" "}
           for {causeTitle}. It means the world.
         </p>
+        <div className="mt-5 flex flex-col items-center gap-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Share the cause
+          </p>
+          <ShareButtons
+            url={org.domain}
+            text="I just donated to Orvella Cares — every gift is receipted. Join me:"
+          />
+        </div>
         <Link
           to="/"
           className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground"

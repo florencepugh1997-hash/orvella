@@ -13,15 +13,26 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BlogRouteImport } from './routes/blog'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DonateRouteImport } from './routes/donate'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as FundraiseRouteImport } from './routes/fundraise'
+import { Route as ImpactRouteImport } from './routes/impact'
 import { Route as MailRouteImport } from './routes/mail'
 import { Route as NewsletterRouteImport } from './routes/newsletter'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
+import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as TeamRouteImport } from './routes/team'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TransparencyRouteImport } from './routes/transparency'
+import { Route as UpdatesRouteImport } from './routes/updates'
 import { Route as ApiCryptomusCallbackRouteImport } from './routes/api.cryptomus-callback'
 import { Route as ApiMailInRouteImport } from './routes/api.mail-in'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogPostIdRouteImport } from './routes/blog.$postId'
+import { Route as UpdatesIndexRouteImport } from './routes/updates.index'
+import { Route as UpdatesSlugRouteImport } from './routes/updates.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -43,9 +54,29 @@ const BlogRoute = BlogRouteImport.update({
   path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DonateRoute = DonateRouteImport.update({
   id: '/donate',
   path: '/donate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FundraiseRoute = FundraiseRouteImport.update({
+  id: '/fundraise',
+  path: '/fundraise',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImpactRoute = ImpactRouteImport.update({
+  id: '/impact',
+  path: '/impact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MailRoute = MailRouteImport.update({
@@ -58,14 +89,39 @@ const NewsletterRoute = NewsletterRouteImport.update({
   path: '/newsletter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoriesRoute = StoriesRouteImport.update({
+  id: '/stories',
+  path: '/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TeamRoute = TeamRouteImport.update({
   id: '/team',
   path: '/team',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TransparencyRoute = TransparencyRouteImport.update({
   id: '/transparency',
   path: '/transparency',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UpdatesRoute = UpdatesRouteImport.update({
+  id: '/updates',
+  path: '/updates',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCryptomusCallbackRoute = ApiCryptomusCallbackRouteImport.update({
@@ -88,35 +144,66 @@ const BlogPostIdRoute = BlogPostIdRouteImport.update({
   path: '/$postId',
   getParentRoute: () => BlogRoute,
 } as any)
+const UpdatesIndexRoute = UpdatesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => UpdatesRoute,
+} as any)
+const UpdatesSlugRoute = UpdatesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => UpdatesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/blog': typeof BlogRouteWithChildren
+  '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
+  '/faq': typeof FaqRoute
+  '/fundraise': typeof FundraiseRoute
+  '/impact': typeof ImpactRoute
   '/mail': typeof MailRoute
   '/newsletter': typeof NewsletterRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/stories': typeof StoriesRoute
   '/team': typeof TeamRoute
+  '/terms': typeof TermsRoute
   '/transparency': typeof TransparencyRoute
+  '/updates': typeof UpdatesRouteWithChildren
   '/api/cryptomus-callback': typeof ApiCryptomusCallbackRoute
   '/api/mail-in': typeof ApiMailInRoute
   '/blog/$postId': typeof BlogPostIdRoute
+  '/updates/$slug': typeof UpdatesSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/updates/': typeof UpdatesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
+  '/faq': typeof FaqRoute
+  '/fundraise': typeof FundraiseRoute
+  '/impact': typeof ImpactRoute
   '/mail': typeof MailRoute
   '/newsletter': typeof NewsletterRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/stories': typeof StoriesRoute
   '/team': typeof TeamRoute
+  '/terms': typeof TermsRoute
   '/transparency': typeof TransparencyRoute
   '/api/cryptomus-callback': typeof ApiCryptomusCallbackRoute
   '/api/mail-in': typeof ApiMailInRoute
   '/blog/$postId': typeof BlogPostIdRoute
+  '/updates/$slug': typeof UpdatesSlugRoute
   '/blog': typeof BlogIndexRoute
+  '/updates': typeof UpdatesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -124,15 +211,26 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/blog': typeof BlogRouteWithChildren
+  '/contact': typeof ContactRoute
   '/donate': typeof DonateRoute
+  '/faq': typeof FaqRoute
+  '/fundraise': typeof FundraiseRoute
+  '/impact': typeof ImpactRoute
   '/mail': typeof MailRoute
   '/newsletter': typeof NewsletterRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/stories': typeof StoriesRoute
   '/team': typeof TeamRoute
+  '/terms': typeof TermsRoute
   '/transparency': typeof TransparencyRoute
+  '/updates': typeof UpdatesRouteWithChildren
   '/api/cryptomus-callback': typeof ApiCryptomusCallbackRoute
   '/api/mail-in': typeof ApiMailInRoute
   '/blog/$postId': typeof BlogPostIdRoute
+  '/updates/$slug': typeof UpdatesSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/updates/': typeof UpdatesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,44 +239,76 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/blog'
+    | '/contact'
     | '/donate'
+    | '/faq'
+    | '/fundraise'
+    | '/impact'
     | '/mail'
     | '/newsletter'
+    | '/privacy-policy'
+    | '/refund-policy'
+    | '/stories'
     | '/team'
+    | '/terms'
     | '/transparency'
+    | '/updates'
     | '/api/cryptomus-callback'
     | '/api/mail-in'
     | '/blog/$postId'
+    | '/updates/$slug'
     | '/blog/'
+    | '/updates/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/admin'
+    | '/contact'
     | '/donate'
+    | '/faq'
+    | '/fundraise'
+    | '/impact'
     | '/mail'
     | '/newsletter'
+    | '/privacy-policy'
+    | '/refund-policy'
+    | '/stories'
     | '/team'
+    | '/terms'
     | '/transparency'
     | '/api/cryptomus-callback'
     | '/api/mail-in'
     | '/blog/$postId'
+    | '/updates/$slug'
     | '/blog'
+    | '/updates'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/admin'
     | '/blog'
+    | '/contact'
     | '/donate'
+    | '/faq'
+    | '/fundraise'
+    | '/impact'
     | '/mail'
     | '/newsletter'
+    | '/privacy-policy'
+    | '/refund-policy'
+    | '/stories'
     | '/team'
+    | '/terms'
     | '/transparency'
+    | '/updates'
     | '/api/cryptomus-callback'
     | '/api/mail-in'
     | '/blog/$postId'
+    | '/updates/$slug'
     | '/blog/'
+    | '/updates/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -186,11 +316,20 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   BlogRoute: typeof BlogRouteWithChildren
+  ContactRoute: typeof ContactRoute
   DonateRoute: typeof DonateRoute
+  FaqRoute: typeof FaqRoute
+  FundraiseRoute: typeof FundraiseRoute
+  ImpactRoute: typeof ImpactRoute
   MailRoute: typeof MailRoute
   NewsletterRoute: typeof NewsletterRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
+  StoriesRoute: typeof StoriesRoute
   TeamRoute: typeof TeamRoute
+  TermsRoute: typeof TermsRoute
   TransparencyRoute: typeof TransparencyRoute
+  UpdatesRoute: typeof UpdatesRouteWithChildren
   ApiCryptomusCallbackRoute: typeof ApiCryptomusCallbackRoute
   ApiMailInRoute: typeof ApiMailInRoute
 }
@@ -225,11 +364,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/donate': {
       id: '/donate'
       path: '/donate'
       fullPath: '/donate'
       preLoaderRoute: typeof DonateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fundraise': {
+      id: '/fundraise'
+      path: '/fundraise'
+      fullPath: '/fundraise'
+      preLoaderRoute: typeof FundraiseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impact': {
+      id: '/impact'
+      path: '/impact'
+      fullPath: '/impact'
+      preLoaderRoute: typeof ImpactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mail': {
@@ -246,6 +413,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewsletterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stories': {
+      id: '/stories'
+      path: '/stories'
+      fullPath: '/stories'
+      preLoaderRoute: typeof StoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/team': {
       id: '/team'
       path: '/team'
@@ -253,11 +441,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/transparency': {
       id: '/transparency'
       path: '/transparency'
       fullPath: '/transparency'
       preLoaderRoute: typeof TransparencyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/updates': {
+      id: '/updates'
+      path: '/updates'
+      fullPath: '/updates'
+      preLoaderRoute: typeof UpdatesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/cryptomus-callback': {
@@ -288,6 +490,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogPostIdRouteImport
       parentRoute: typeof BlogRoute
     }
+    '/updates/': {
+      id: '/updates/'
+      path: '/'
+      fullPath: '/updates/'
+      preLoaderRoute: typeof UpdatesIndexRouteImport
+      parentRoute: typeof UpdatesRoute
+    }
+    '/updates/$slug': {
+      id: '/updates/$slug'
+      path: '/$slug'
+      fullPath: '/updates/$slug'
+      preLoaderRoute: typeof UpdatesSlugRouteImport
+      parentRoute: typeof UpdatesRoute
+    }
   }
 }
 
@@ -303,16 +519,38 @@ const BlogRouteChildren: BlogRouteChildren = {
 
 const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
 
+interface UpdatesRouteChildren {
+  UpdatesSlugRoute: typeof UpdatesSlugRoute
+  UpdatesIndexRoute: typeof UpdatesIndexRoute
+}
+
+const UpdatesRouteChildren: UpdatesRouteChildren = {
+  UpdatesSlugRoute: UpdatesSlugRoute,
+  UpdatesIndexRoute: UpdatesIndexRoute,
+}
+
+const UpdatesRouteWithChildren =
+  UpdatesRoute._addFileChildren(UpdatesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   BlogRoute: BlogRouteWithChildren,
+  ContactRoute: ContactRoute,
   DonateRoute: DonateRoute,
+  FaqRoute: FaqRoute,
+  FundraiseRoute: FundraiseRoute,
+  ImpactRoute: ImpactRoute,
   MailRoute: MailRoute,
   NewsletterRoute: NewsletterRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
+  StoriesRoute: StoriesRoute,
   TeamRoute: TeamRoute,
+  TermsRoute: TermsRoute,
   TransparencyRoute: TransparencyRoute,
+  UpdatesRoute: UpdatesRouteWithChildren,
   ApiCryptomusCallbackRoute: ApiCryptomusCallbackRoute,
   ApiMailInRoute: ApiMailInRoute,
 }

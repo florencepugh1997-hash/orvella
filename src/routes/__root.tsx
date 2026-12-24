@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -12,6 +13,9 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { analytics, org } from "@/lib/site-content";
+import { SiteFooter } from "@/components/SiteFooter";
+import { StickyDonate } from "@/components/StickyDonate";
 
 function NotFoundComponent() {
   return (
@@ -75,29 +79,40 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Orvella Cares" },
-      { name: "description", content: "Orvella Cares is a nonprofit organization fighting for children, the sick and families in need." },
-      { name: "author", content: "Lovable" },
+      {
+        name: "description",
+        content: "Orvella Cares is a nonprofit organization fighting for children, the sick and families in need.",
+      },
+      { name: "author", content: "Orvella Cares" },
       { property: "og:title", content: "Orvella Cares" },
-      { property: "og:description", content: "A nonprofit organization fighting for children, the sick and families in need." },
+      {
+        property: "og:description",
+        content: "A nonprofit organization fighting for children, the sick and families in need.",
+      },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: org.domain },
+      { property: "og:image", content: org.ogImage },
+      { property: "og:site_name", content: org.name },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Orvella Cares" },
+      {
+        name: "twitter:description",
+        content: "A nonprofit organization fighting for children, the sick and families in need.",
+      },
+      { name: "twitter:image", content: org.ogImage },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -111,6 +126,33 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        {analytics.ga4Id && (
+          <>
+            <script
+              async
+              src={`https://www.googletagmanager.com/gtag/js?id=${analytics.ga4Id}`}
+            />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${analytics.ga4Id}');`,
+              }}
+            />
+          </>
+        )}
+        {analytics.plausibleDomain && (
+          <script
+            defer
+            data-domain={analytics.plausibleDomain}
+            src="https://plausible.io/js/script.js"
+          />
+        )}
+        {analytics.metaPixelId && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${analytics.metaPixelId}');fbq('track','PageView');`,
+            }}
+          />
+        )}
       </head>
       <body>
         {children}
@@ -122,11 +164,18 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAppRoute =
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/mail") ||
+    pathname.startsWith("/donate");
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      {!isAppRoute && <SiteFooter />}
+      {!isAppRoute && <StickyDonate />}
     </QueryClientProvider>
   );
 }

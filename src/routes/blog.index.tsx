@@ -1,14 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { posts } from "@/lib/blog";
+import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/blog/")({
-  head: () => ({
-    meta: [
-      { title: "Blog: Orvella Cares" },
-      { name: "description", content: "Long reads from the field, the ledger and the ward." },
-    ],
-  }),
+  head: () =>
+    pageMeta({
+      title: "Blog: Long Reads from the Field | Orvella Cares",
+      description:
+        "Long reads on what we fund, how we verify it and the people it reaches — only our own receipts.",
+      path: "/blog",
+    }),
   component: BlogIndex,
 });
 

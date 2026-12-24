@@ -1,38 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
+import { pageMeta } from "@/lib/seo";
+import { teamMembers as team } from "@/lib/site-content";
 
 export const Route = createFileRoute("/team")({
-  head: () => ({
-    meta: [
-      { title: "Team: Orvella Cares" },
-      { name: "description", content: "The core team, volunteers and partners behind Orvella Cares." },
-    ],
-  }),
+  head: () =>
+    pageMeta({
+      title: "Team: The People Behind Orvella Cares",
+      description:
+        "Meet the core team behind Orvella Cares — the people who verify every project, write the receipts and answer your emails.",
+      path: "/team",
+    }),
   component: TeamPage,
 });
-
-const team = [
-  {
-    name: "Maria Chen",
-    role: "Founder & Executive Director",
-    bio: "Maria started Orvella Cares in 2021 after watching a donation disappear into an organization that could not show a receipt. She leads strategy, partnerships and donor relations, and makes sure every gift is traceable from dollar to delivery. She still answers the hard emails herself.",
-  },
-  {
-    name: "Arjun Patel",
-    role: "Operations Lead",
-    bio: "Arjun runs field operations across our partner communities. He verifies that each project exists before we list it, walks every site before we fund it, and stays after the check is cashed to make sure the money arrived where it was supposed to go. He keeps the maps, the receipts and the spreadsheets that make the rest possible.",
-  },
-  {
-    name: "Nia Mensah",
-    role: "Community Partnerships",
-    bio: "Nia builds relationships with the clinics, schools and community groups we fund. She knows which schools need uniforms before the term starts, which wells need repairs before they break, and which elders are waiting for a visit. She is our eyes and ears on the ground.",
-  },
-  {
-    name: "Daniel Okafor",
-    role: "Verification & Donor Care",
-    bio: "Daniel checks every donation against the blockchain, reconciles the campaign ledgers, and writes the thank-you notes. When a donation needs a human to look at it, he is that human. He also handles the weekly donor questions, from how fees are paid to which coin to use.",
-  },
-];
 
 const volunteerWork = [
   "Packing food parcels on Thursdays, and delivering them to homes that cannot travel.",
@@ -87,14 +67,32 @@ function TeamPage() {
 
         <section className="mt-12">
           <h2 className="font-display text-2xl font-bold text-foreground">Core team</h2>
-          <div className="mt-5 space-y-5">
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
             {team.map((m) => (
-              <div key={m.name} className="rounded-2xl bg-card p-7 shadow-sm ring-1 ring-border">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-display text-xl font-bold text-primary-deep">{m.name}</h3>
-                  <p className="text-sm font-semibold text-primary">{m.role}</p>
+              <div
+                key={m.name}
+                className="overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border"
+              >
+                <img
+                  src={m.photo}
+                  alt={`${m.name}, ${m.role}`}
+                  loading="lazy"
+                  width={1472}
+                  height={1104}
+                  className="aspect-[4/3] w-full object-cover"
+                />
+                <div className="p-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="font-display text-xl font-bold text-primary-deep">{m.name}</h3>
+                    <p className="text-sm font-semibold text-primary">{m.role}</p>
+                  </div>
+                  <a
+                    href={`mailto:${m.email}`}
+                    className="mt-2 inline-block break-all text-sm font-semibold text-muted-foreground hover:text-primary"
+                  >
+                    {m.email}
+                  </a>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{m.bio}</p>
               </div>
             ))}
           </div>
