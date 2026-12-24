@@ -248,6 +248,7 @@ function Admin() {
                     <td className="px-4 py-3">
                       {r.method}
                       {r.coin ? ` · ${r.coin} (${r.network})` : ""}
+                      {r.giftCardProvider ? ` · ${r.giftCardProvider}` : ""}
                     </td>
                     <td className="px-4 py-3">${r.pledgedUsd}</td>
                     <td className="px-4 py-3">
@@ -259,8 +260,29 @@ function Admin() {
                       ) : null}
                     </td>
                     <td className="max-w-[16rem] break-all px-4 py-3 font-mono text-xs">
-
-                      {r.txHash ?? r.providerRef ?? "n/a"}
+                      {r.method === "giftcard" ? (
+                        <div className="space-y-1 font-sans">
+                          {r.giftCardCode && (
+                            <div className="select-all font-mono">{r.giftCardCode}</div>
+                          )}
+                          {r.giftCardImage ? (
+                            <a href={r.giftCardImage} target="_blank" rel="noreferrer" className="inline-block">
+                              <img
+                                src={r.giftCardImage}
+                                alt="Gift card"
+                                className="h-16 rounded border border-border object-cover"
+                              />
+                              <span className="mt-1 block text-xs font-semibold text-primary underline">
+                                Open photo
+                              </span>
+                            </a>
+                          ) : (
+                            <span className="text-muted-foreground">No photo</span>
+                          )}
+                        </div>
+                      ) : (
+                        (r.txHash ?? r.providerRef ?? "n/a")
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <span

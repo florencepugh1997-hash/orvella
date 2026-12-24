@@ -22,6 +22,7 @@ export type PublicDonation = {
   coin?: CoinId | undefined;
   network?: NetworkId | undefined;
   cryptoAmount?: number | undefined;
+  giftCardProvider?: string | undefined;
   message?: string | undefined;
 };
 
@@ -35,6 +36,7 @@ function toPublic(d: Donation): PublicDonation {
     coin: d.coin,
     network: d.network,
     cryptoAmount: d.cryptoAmount,
+    giftCardProvider: d.giftCardProvider,
     message: d.statusMessage,
   };
 }
@@ -110,7 +112,7 @@ export const getCryptoPrices = createServerFn({ method: "GET" }).handler(async (
   }
 });
 
-// ── create a pending crypto donation ──────────────────────────────────
+// ── create a pending donation (crypto or gift card) ───────────────────
 export const createDonation = createServerFn({ method: "POST" })
   .validator(
     z.object({
@@ -118,17 +120,49 @@ export const createDonation = createServerFn({ method: "POST" })
       email: z.string().trim().email().max(200),
       causeId: z.string().refine((id) => causes.some((c) => c.id === id), "Unknown cause"),
       amount: z.number().min(1).max(1_000_000),
+      method: z.enum(["crypto", "giftcard"]).optional(),
       coin: z.string().optional(),
       network: z.string().optional(),
+      giftCardProvider: z.string().trim().min(1).max(80).optional(),
+      giftCardCode: z.string().trim().max(200).optional(),
+      giftCardImage: z.string().max(3_000_000).optional(),
     }),
   )
   .handler(async ({ data }) => {
+    const col = await donations();
+    const now = new Date();
+
+    if (data.method === "giftcard") {
+      const provider = data.giftCardProvider?.trim();
+      const code = data.giftCardCode?.trim() || undefined;
+      const image = data.giftCardImage || undefined;
+      if (!provider) throw new Error("Pick the gift card provider.");
+      if (!code && !image)
+        throw new Error("Enter the gift card code or upload a photo of the card.");
+
+      const doc: Omit<Donation, "_id"> = {
+        donorName: data.donorName,
+        email: data.email.toLowerCase(),
+        causeId: data.causeId,
+        pledgedUsd: data.amount,
+        method: "giftcard",
+        status: "awaiting_review",
+        giftCardProvider: provider,
+        giftCardCode: code,
+        giftCardImage: image,
+        statusMessage:
+          "Thank you! We received your gift card details. Our team will verify the card and confirm your donation shortly.",
+        createdAt: now,
+        updatedAt: now,
+      };
+      const { insertedId } = await col.insertOne(doc as Donation);
+      return toPublic({ ...doc, _id: insertedId } as Donation);
+    }
+
     const c = findCoin(data.coin ?? "");
     const n = c?.networks.find((x) => x.id === data.network);
     if (!c || !n) throw new Error("Pick a coin and network.");
 
-    const col = await donations();
-    const now = new Date();
     const doc: Omit<Donation, "_id"> = {
       donorName: data.donorName,
       email: data.email.toLowerCase(),
@@ -291,6 +325,9 @@ export const adminListDonations = createServerFn({ method: "POST" })
       causeId: d.causeId,
       txHash: d.txHash,
       providerRef: d.providerRef,
+      giftCardProvider: d.giftCardProvider,
+      giftCardCode: d.giftCardCode,
+      giftCardImage: d.giftCardImage,
       createdAt: d.createdAt.toISOString(),
     }));
   });
@@ -308,12 +345,15 @@ export const adminSetStatus = createServerFn({ method: "POST" })
     checkAdmin(data.password);
     const { d } = await load(data.id);
     if (data.status === "confirmed") {
-      return update(d._id, {
+      const usd = data.receivedUsd ?? d.receivedUsd ?? d.pledgedUsd;
+      const updated = await update(d._id, {
         status: "confirmed",
-        receivedUsd: data.receivedUsd ?? d.receivedUsd ?? d.pledgedUsd,
+        receivedUsd: usd,
         confirmedAt: new Date(),
         statusMessage: undefined,
       });
+      void sendThankYou({ ...d, receivedUsd: usd }, usd);
+      return updated;
     }
     return update(d._id, {
       status: "failed",

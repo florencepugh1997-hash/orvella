@@ -25,6 +25,9 @@ export type Donation = {
   cryptoAmount?: number | undefined;
   /** PayPal order id, Coinbase charge id, or the donor's Zelle note. */
   providerRef?: string | undefined;
+  giftCardProvider?: string | undefined;
+  giftCardCode?: string | undefined;
+  giftCardImage?: string | undefined;
   statusMessage?: string | undefined;
   createdAt: Date;
   updatedAt: Date;

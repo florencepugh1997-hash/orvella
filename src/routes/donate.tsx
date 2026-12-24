@@ -5,7 +5,7 @@ import { z } from "zod";
 import { ArrowLeft, Check, Copy, Heart, Loader2, XCircle } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { causes } from "@/lib/causes";
-import { coins, findCoin, type CoinId } from "@/lib/payment-config";
+import { coins, findCoin, giftCardProviders, type CoinId } from "@/lib/payment-config";
 import {
   checkDonation,
   createDonation,
@@ -19,9 +19,9 @@ export const Route = createFileRoute("/donate")({
   head: () => ({
     meta: [
       { title: "Donate: Orvella Cares" },
-      { name: "description", content: "Make a crypto donation to an Orvella Cares cause." },
+      { name: "description", content: "Make a crypto or gift card donation to an Orvella Cares cause." },
       { property: "og:title", content: "Donate: Orvella Cares" },
-      { property: "og:description", content: "Make a crypto donation to an Orvella Cares cause." },
+      { property: "og:description", content: "Make a crypto or gift card donation to an Orvella Cares cause." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -41,7 +41,7 @@ function errMsg(e: unknown) {
 }
 
 function Steps({ current }: { current: number }) {
-  const labels = ["Your details", "Pay with crypto", "Confirmation"];
+  const labels = ["Your details", "Payment", "Confirmation"];
   return (
     <ol className="mb-8 flex items-center gap-2">
       {labels.map((label, i) => {
@@ -84,17 +84,28 @@ function Donate() {
   const [amount, setAmount] = useState(25);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [method, setMethod] = useState<"crypto" | "giftcard">("crypto");
   const [coinId, setCoinId] = useState<CoinId>("BTC");
   const [networkId, setNetworkId] = useState("bitcoin");
+  const [giftProvider, setGiftProvider] = useState("");
+  const [giftOther, setGiftOther] = useState("");
+  const [giftCode, setGiftCode] = useState("");
+  const [giftImage, setGiftImage] = useState<string | null>(null);
+  const [giftImageError, setGiftImageError] = useState("");
   const [donation, setDonation] = useState<PublicDonation | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  const giftProviderName = giftProvider === "Other" ? giftOther.trim() : giftProvider;
+  const giftValid =
+    giftProviderName.length > 0 && (giftCode.trim().length > 0 || Boolean(giftImage));
 
   const formValid =
     name.trim().length > 0 &&
     /^\S+@\S+\.\S+$/.test(email.trim()) &&
     amount >= 1 &&
-    amount <= 1_000_000;
+    amount <= 1_000_000 &&
+    (method === "crypto" || giftValid);
 
   // Resume a donation from the URL (page refresh or a bookmark).
   useEffect(() => {
@@ -166,8 +177,13 @@ function Donate() {
                 email: email.trim(),
                 causeId: selected.id,
                 amount,
-                coin: coinId,
-                network: networkId,
+                method,
+                coin: method === "crypto" ? coinId : undefined,
+                network: method === "crypto" ? networkId : undefined,
+                giftCardProvider: method === "giftcard" ? giftProviderName : undefined,
+                giftCardCode:
+                  method === "giftcard" && giftCode.trim() ? giftCode.trim() : undefined,
+                giftCardImage: method === "giftcard" && giftImage ? giftImage : undefined,
               },
             }),
           );
@@ -177,8 +193,8 @@ function Donate() {
         <Steps current={1} />
         <h2 className="font-display text-xl font-bold text-primary-deep">Make a donation</h2>
         <p className="text-sm text-muted-foreground">
-          Three short steps: tell us who is giving, pick your coin, and we watch the blockchain for
-          you the moment you send.
+          Three short steps: tell us who is giving, pick your payment method, and we handle the
+          rest.
         </p>
         <label className="block text-sm font-semibold">
           Cause
@@ -245,17 +261,66 @@ function Donate() {
             />
           </label>
         </fieldset>
-        <CoinPicker
-          coinId={coinId}
-          networkId={networkId}
-          onChange={(c, n) => {
-            setCoinId(c);
-            setNetworkId(n);
-          }}
-        />
+        <div>
+          <p className="text-sm font-semibold">Payment method</p>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setMethod("crypto")}
+              className={`rounded-lg border-2 py-3 text-sm font-semibold transition ${
+                method === "crypto"
+                  ? "border-primary bg-secondary text-primary"
+                  : "border-border hover:border-primary"
+              }`}
+            >
+              Crypto
+            </button>
+            <button
+              type="button"
+              onClick={() => setMethod("giftcard")}
+              className={`rounded-lg border-2 py-3 text-sm font-semibold transition ${
+                method === "giftcard"
+                  ? "border-primary bg-secondary text-primary"
+                  : "border-border hover:border-primary"
+              }`}
+            >
+              Gift card
+            </button>
+          </div>
+        </div>
+        {method === "crypto" ? (
+          <CoinPicker
+            coinId={coinId}
+            networkId={networkId}
+            onChange={(c, n) => {
+              setCoinId(c);
+              setNetworkId(n);
+            }}
+          />
+        ) : (
+          <GiftCardPicker
+            provider={giftProvider}
+            onProvider={(p) => {
+              setGiftProvider(p);
+              setGiftImageError("");
+            }}
+            other={giftOther}
+            onOther={setGiftOther}
+            code={giftCode}
+            onCode={setGiftCode}
+            image={giftImage}
+            onImage={setGiftImage}
+            error={giftImageError}
+            onError={setGiftImageError}
+          />
+        )}
         {error && <p className="text-sm text-destructive">{error}</p>}
         <button type="submit" disabled={busy || !formValid} className={primaryBtn}>
-          {busy ? "One moment…" : `Continue and donate $${amount}`}
+          {busy
+            ? "One moment…"
+            : method === "giftcard"
+              ? `Submit gift card for $${amount}`
+              : `Continue and donate $${amount}`}
         </button>
       </form>
     );
@@ -346,6 +411,143 @@ function CoinPicker({
           </select>
         </label>
       )}
+    </div>
+  );
+}
+
+async function fileToDataUrl(file: File): Promise<string> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Could not read the image."));
+    reader.readAsDataURL(file);
+  });
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("That file is not a valid image."));
+    image.src = dataUrl;
+  });
+  const max = 900;
+  const scale = Math.min(1, max / Math.max(img.width, img.height));
+  const w = Math.max(1, Math.round(img.width * scale));
+  const h = Math.max(1, Math.round(img.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return dataUrl;
+  ctx.drawImage(img, 0, 0, w, h);
+  return canvas.toDataURL("image/jpeg", 0.75);
+}
+
+function GiftCardPicker({
+  provider,
+  onProvider,
+  other,
+  onOther,
+  code,
+  onCode,
+  image,
+  onImage,
+  error,
+  onError,
+}: {
+  provider: string;
+  onProvider: (p: string) => void;
+  other: string;
+  onOther: (v: string) => void;
+  code: string;
+  onCode: (v: string) => void;
+  image: string | null;
+  onImage: (v: string | null) => void;
+  error: string;
+  onError: (v: string) => void;
+}) {
+  return (
+    <div className="space-y-4">
+      <label className="block text-sm font-semibold">
+        Gift card provider
+        <select
+          value={provider}
+          onChange={(e) => onProvider(e.target.value)}
+          className={inputCls}
+        >
+          <option value="">Select provider…</option>
+          {giftCardProviders.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+      </label>
+      {provider === "Other" && (
+        <label className="block text-sm font-semibold">
+          Provider name
+          <input
+            value={other}
+            onChange={(e) => onOther(e.target.value)}
+            maxLength={80}
+            placeholder="e.g. Acme Store Gift Card"
+            className={inputCls}
+          />
+        </label>
+      )}
+      <label className="block text-sm font-semibold">
+        Gift card code
+        <input
+          value={code}
+          onChange={(e) => onCode(e.target.value)}
+          maxLength={200}
+          placeholder="e.g. XXXX-XXXX-XXXX-XXXX"
+          className={inputCls}
+        />
+        <span className="mt-1 block text-xs font-normal text-muted-foreground">
+          Or leave the code empty and upload a photo of the card below.
+        </span>
+      </label>
+      <div>
+        <p className="text-sm font-semibold">Upload a photo of the gift card (optional)</p>
+        {image ? (
+          <div className="mt-2 flex items-center gap-3">
+            <img
+              src={image}
+              alt="Gift card"
+              className="h-24 rounded-lg border border-border object-cover"
+            />
+            <button
+              type="button"
+              onClick={() => onImage(null)}
+              className="text-sm font-semibold text-destructive"
+            >
+              Remove photo
+            </button>
+          </div>
+        ) : (
+          <label className="mt-2 flex cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-border px-4 py-6 text-sm font-semibold text-muted-foreground transition hover:border-primary">
+            Tap to choose a photo
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                onError("");
+                fileToDataUrl(file)
+                  .then((url) => onImage(url))
+                  .catch((err: unknown) =>
+                    onError(err instanceof Error ? err.message : "Could not read the image."),
+                  );
+              }}
+            />
+          </label>
+        )}
+        {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
+        <p className="mt-1 text-xs text-muted-foreground">
+          Photos are downscaled before upload and kept private to our team.
+        </p>
+      </div>
     </div>
   );
 }
