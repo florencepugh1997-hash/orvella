@@ -95,12 +95,12 @@ function Donate() {
   );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [method, setMethod] = useState<"crypto" | "giftcard" | "cryptomus">("crypto");
+  const [method, setMethod] = useState<"crypto" | "giftcard" | "dogpay">("crypto");
   const availability = useQuery({
     queryKey: ["payment-availability"],
     queryFn: () => getPaymentAvailability(),
   });
-  const cardReady = availability.data?.cryptomus ?? false;
+  const cardReady = availability.data?.dogpay ?? false;
   const [coinId, setCoinId] = useState<CoinId>("BTC");
   const [networkId, setNetworkId] = useState("bitcoin");
   const [giftProvider, setGiftProvider] = useState("");
@@ -122,7 +122,7 @@ function Donate() {
     amount >= 1 &&
     amount <= 1_000_000 &&
     (method !== "giftcard" || giftValid) &&
-    (method !== "cryptomus" || cardReady);
+    (method !== "dogpay" || cardReady);
 
   // Resume a donation from the URL (page refresh or a bookmark).
   useEffect(() => {
@@ -171,9 +171,9 @@ function Donate() {
         onStartOver={startOver}
       />
     );
-  } else if (donation && donation.method === "cryptomus") {
+  } else if (donation && donation.method === "dogpay") {
     body = (
-      <CryptomusPayStep
+      <DogpayPayStep
         donation={donation}
         donorName={firstName}
         busy={busy}
@@ -316,11 +316,11 @@ function Donate() {
             </button>
             <button
               type="button"
-              onClick={() => setMethod("cryptomus")}
+              onClick={() => setMethod("dogpay")}
               disabled={!cardReady}
               title={cardReady ? "Pay with a debit or credit card" : "Card payments are not set up yet"}
               className={`rounded-lg border-2 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                method === "cryptomus"
+                method === "dogpay"
                   ? "border-primary bg-secondary text-primary"
                   : "border-border hover:border-primary"
               }`}
@@ -329,8 +329,8 @@ function Donate() {
             </button>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            {method === "cryptomus"
-              ? "Pay securely with a debit or credit card through Cryptomus."
+            {method === "dogpay"
+              ? "Pay securely with a debit or credit card through DogPay."
               : cardReady
                 ? "Crypto, gift card, or card — pick whichever is easiest for you."
                 : "Card payments are being set up right now. Crypto and gift cards work today."}
@@ -368,7 +368,7 @@ function Donate() {
             ? "One moment…"
             : method === "giftcard"
               ? `Submit gift card for $${amount}`
-              : method === "cryptomus"
+              : method === "dogpay"
                 ? `Continue to card payment of $${amount}`
                 : `Continue and donate $${amount}`}
         </button>
@@ -725,7 +725,7 @@ function PayStep({
   );
 }
 
-function CryptomusPayStep({
+function DogpayPayStep({
   donation,
   donorName,
   busy,
@@ -753,9 +753,8 @@ function CryptomusPayStep({
           {donorName ? `Thanks, ${donorName}. ` : ""}Pay {amount} by card
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          You will be taken to Cryptomus, our secure payment partner, to pay with a debit or credit
-          card. Crypto is accepted there too. After paying you come back here automatically and we
-          confirm your donation.
+          You will be taken to DogPay, our secure payment partner, to pay with a debit or credit
+          card. After paying you come back here automatically and we confirm your donation.
         </p>
       </div>
       {donation.paymentUrl && (

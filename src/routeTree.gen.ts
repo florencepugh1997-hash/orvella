@@ -27,7 +27,7 @@ import { Route as TeamRouteImport } from './routes/team'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TransparencyRouteImport } from './routes/transparency'
 import { Route as UpdatesRouteImport } from './routes/updates'
-import { Route as ApiCryptomusCallbackRouteImport } from './routes/api.cryptomus-callback'
+import { Route as ApiDogpayWebhookRouteImport } from './routes/api.dogpay-webhook'
 import { Route as ApiMailInRouteImport } from './routes/api.mail-in'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogPostIdRouteImport } from './routes/blog.$postId'
@@ -124,9 +124,9 @@ const UpdatesRoute = UpdatesRouteImport.update({
   path: '/updates',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiCryptomusCallbackRoute = ApiCryptomusCallbackRouteImport.update({
-  id: '/api/cryptomus-callback',
-  path: '/api/cryptomus-callback',
+const ApiDogpayWebhookRoute = ApiDogpayWebhookRouteImport.update({
+  id: '/api/dogpay-webhook',
+  path: '/api/dogpay-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMailInRoute = ApiMailInRouteImport.update({
@@ -174,7 +174,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/transparency': typeof TransparencyRoute
   '/updates': typeof UpdatesRouteWithChildren
-  '/api/cryptomus-callback': typeof ApiCryptomusCallbackRoute
+  '/api/dogpay-webhook': typeof ApiDogpayWebhookRoute
   '/api/mail-in': typeof ApiMailInRoute
   '/blog/$postId': typeof BlogPostIdRoute
   '/updates/$slug': typeof UpdatesSlugRoute
@@ -198,7 +198,7 @@ export interface FileRoutesByTo {
   '/team': typeof TeamRoute
   '/terms': typeof TermsRoute
   '/transparency': typeof TransparencyRoute
-  '/api/cryptomus-callback': typeof ApiCryptomusCallbackRoute
+  '/api/dogpay-webhook': typeof ApiDogpayWebhookRoute
   '/api/mail-in': typeof ApiMailInRoute
   '/blog/$postId': typeof BlogPostIdRoute
   '/updates/$slug': typeof UpdatesSlugRoute
@@ -225,7 +225,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/transparency': typeof TransparencyRoute
   '/updates': typeof UpdatesRouteWithChildren
-  '/api/cryptomus-callback': typeof ApiCryptomusCallbackRoute
+  '/api/dogpay-webhook': typeof ApiDogpayWebhookRoute
   '/api/mail-in': typeof ApiMailInRoute
   '/blog/$postId': typeof BlogPostIdRoute
   '/updates/$slug': typeof UpdatesSlugRoute
@@ -253,7 +253,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/transparency'
     | '/updates'
-    | '/api/cryptomus-callback'
+    | '/api/dogpay-webhook'
     | '/api/mail-in'
     | '/blog/$postId'
     | '/updates/$slug'
@@ -277,7 +277,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/terms'
     | '/transparency'
-    | '/api/cryptomus-callback'
+    | '/api/dogpay-webhook'
     | '/api/mail-in'
     | '/blog/$postId'
     | '/updates/$slug'
@@ -303,7 +303,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/transparency'
     | '/updates'
-    | '/api/cryptomus-callback'
+    | '/api/dogpay-webhook'
     | '/api/mail-in'
     | '/blog/$postId'
     | '/updates/$slug'
@@ -330,7 +330,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TransparencyRoute: typeof TransparencyRoute
   UpdatesRoute: typeof UpdatesRouteWithChildren
-  ApiCryptomusCallbackRoute: typeof ApiCryptomusCallbackRoute
+  ApiDogpayWebhookRoute: typeof ApiDogpayWebhookRoute
   ApiMailInRoute: typeof ApiMailInRoute
 }
 
@@ -462,11 +462,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UpdatesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/cryptomus-callback': {
-      id: '/api/cryptomus-callback'
-      path: '/api/cryptomus-callback'
-      fullPath: '/api/cryptomus-callback'
-      preLoaderRoute: typeof ApiCryptomusCallbackRouteImport
+    '/api/dogpay-webhook': {
+      id: '/api/dogpay-webhook'
+      path: '/api/dogpay-webhook'
+      fullPath: '/api/dogpay-webhook'
+      preLoaderRoute: typeof ApiDogpayWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/mail-in': {
@@ -551,7 +551,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TransparencyRoute: TransparencyRoute,
   UpdatesRoute: UpdatesRouteWithChildren,
-  ApiCryptomusCallbackRoute: ApiCryptomusCallbackRoute,
+  ApiDogpayWebhookRoute: ApiDogpayWebhookRoute,
   ApiMailInRoute: ApiMailInRoute,
 }
 export const routeTree = rootRouteImport

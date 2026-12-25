@@ -82,14 +82,14 @@ export async function sendThankYou(d: Donation, usd: number) {
   }
 }
 
-// Cryptomus (card) status handling, shared by polling and the webhook.
-export async function applyCryptomusPayment(
+// DogPay (card) status handling, shared by polling and the webhook.
+export async function applyDogpayPayment(
   d: Donation,
   status: string,
   amountUsd?: number,
 ): Promise<PublicDonation> {
   const s = status.toLowerCase();
-  if (s === "paid" || s === "paid_over") {
+  if (s === "completed" || s === "paid") {
     const usd =
       amountUsd && Number.isFinite(amountUsd) && amountUsd > 0 ? amountUsd : d.pledgedUsd;
     const confirmed = await updateDonation(d._id, {
@@ -101,17 +101,10 @@ export async function applyCryptomusPayment(
     void sendThankYou({ ...d, receivedUsd: usd }, usd);
     return confirmed;
   }
-  if (s === "cancel" || s === "fail") {
+  if (s === "failed" || s === "cancelled" || s === "cancel") {
     return updateDonation(d._id, {
       status: "failed",
       statusMessage: "The card payment was cancelled or failed. You can try again any time.",
-    });
-  }
-  if (s === "wrong_amount") {
-    return updateDonation(d._id, {
-      status: "awaiting_review",
-      statusMessage:
-        "We received a payment with a different amount. Our team will review it shortly.",
     });
   }
   return updateDonation(d._id, {

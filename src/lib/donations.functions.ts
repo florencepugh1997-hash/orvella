@@ -9,12 +9,13 @@ import { findCoin, type NetworkId } from "@/lib/payment-config";
 import { donations, type Donation, type DonationStatus } from "@/server/db.server";
 import { siteUrl } from "@/server/mailer.server";
 import {
-  cryptomusCreatePayment,
-  cryptomusEnabled,
-  cryptomusPaymentInfo,
-} from "@/server/cryptomus.server";
+  dogpayCreateOrder,
+  dogpayEnabled,
+  dogpayGetOrder,
+} from "@/server/dogpay.server";
 import {
-  applyCryptomusPayment,
+  applyDogpayPayment,
+  causeTitle,
   sendThankYou,
   toPublic,
   updateDonation as update,
@@ -42,7 +43,7 @@ function cleanTxHash(input: string, network: NetworkId) {
 
 // ── public config ─────────────────────────────────────────────────────
 export const getPaymentAvailability = createServerFn({ method: "GET" }).handler(async () => ({
-  cryptomus: cryptomusEnabled(),
+  dogpay: dogpayEnabled(),
 }));
 
 export const getCryptoPrices = createServerFn({ method: "GET" }).handler(async () => {
@@ -62,7 +63,7 @@ export const createDonation = createServerFn({ method: "POST" })
       email: z.string().trim().email().max(200),
       causeId: z.string().refine((id) => causes.some((c) => c.id === id), "Unknown cause"),
       amount: z.number().min(1).max(1_000_000),
-      method: z.enum(["crypto", "giftcard", "cryptomus"]).optional(),
+      method: z.enum(["crypto", "giftcard", "dogpay"]).optional(),
       coin: z.string().optional(),
       network: z.string().optional(),
       giftCardProvider: z.string().trim().min(1).max(80).optional(),
@@ -74,15 +75,15 @@ export const createDonation = createServerFn({ method: "POST" })
     const col = await donations();
     const now = new Date();
 
-    if (data.method === "cryptomus") {
-      if (!cryptomusEnabled())
+    if (data.method === "dogpay") {
+      if (!dogpayEnabled())
         throw new Error("Card payments are not set up yet. Please use crypto or a gift card.");
       const doc: Omit<Donation, "_id"> = {
         donorName: data.donorName,
         email: data.email.toLowerCase(),
         causeId: data.causeId,
         pledgedUsd: data.amount,
-        method: "cryptomus",
+        method: "dogpay",
         status: "pending",
         createdAt: now,
         updatedAt: now,
@@ -91,16 +92,16 @@ export const createDonation = createServerFn({ method: "POST" })
       const base = siteUrl();
       const id = insertedId.toHexString();
       try {
-        const payment = await cryptomusCreatePayment({
+        const order = await dogpayCreateOrder({
           amount: data.amount.toFixed(2),
-          currency: "USD",
           orderId: id,
-          returnUrl: `${base}/donate?cause=${encodeURIComponent(data.causeId)}&donation=${id}`,
-          callbackUrl: `${base}/api/cryptomus-callback`,
+          goodsName: `Donation to ${causeTitle(data.causeId)}`,
+          successUrl: `${base}/donate?cause=${encodeURIComponent(data.causeId)}&donation=${id}`,
+          failureUrl: `${base}/donate?cause=${encodeURIComponent(data.causeId)}&donation=${id}`,
         });
         const updated = await col.findOneAndUpdate(
           { _id: insertedId },
-          { $set: { providerRef: payment.uuid, paymentUrl: payment.url, updatedAt: new Date() } },
+          { $set: { providerRef: order.id, paymentUrl: order.payUrl, updatedAt: new Date() } },
           { returnDocument: "after" },
         );
         return toPublic(updated!);
@@ -238,13 +239,16 @@ export const checkDonation = createServerFn({ method: "POST" })
     if (d.status === "confirmed" || d.status === "failed") return toPublic(d);
     if (d.method === "crypto" && d.txHash && d.status === "awaiting_confirmation")
       return verifyAndSave(d, d.txHash);
-    if (d.method === "cryptomus" && d.providerRef) {
+    if (d.method === "dogpay") {
       try {
-        const info = await cryptomusPaymentInfo(d.providerRef);
-        const usd = info.amount ? Number(info.amount) : undefined;
-        if (info.status) return applyCryptomusPayment(d, info.status, usd);
+        const info = await dogpayGetOrder(d._id.toHexString());
+        if (info?.status) {
+          const rawUsd = info.usdAmount ?? info.amount;
+          const usd = rawUsd !== undefined ? Number(rawUsd) : undefined;
+          return applyDogpayPayment(d, info.status, usd);
+        }
       } catch (e) {
-        console.error("cryptomus status check failed", e);
+        console.error("dogpay status check failed", e);
       }
     }
     return toPublic(d);

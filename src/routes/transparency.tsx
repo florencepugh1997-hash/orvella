@@ -95,7 +95,7 @@ function TransparencyPage() {
               Crypto donations are checked against the blockchain before they count: a transaction is
               real, belongs to the donation it was pasted for, and arrived after the donation was
               created. Nothing is confirmed on trust alone. Gift cards are verified by our team
-              before they count, and card payments go through Cryptomus.
+              before they count, and card payments go through DogPay.
             </p>
           </div>
         </section>
